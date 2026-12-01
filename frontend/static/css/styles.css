@@ -1,0 +1,128 @@
+:root {
+  color-scheme: dark;
+  --hex-bg: #010a13;
+  --hex-navy: #091428;
+  --hex-panel: #040c18;
+  --hex-brass: #785a28;
+  --hex-gold: #c89b3c;
+  --hex-gold-light: #f0e6d2;
+  --hex-cyan: #0ac8b9;
+  --hex-arcane: #0397ab;
+}
+
+.bg-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(200, 155, 60, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(10, 200, 185, 0.06) 1px, transparent 1px);
+  background-size: 42px 42px;
+}
+
+.glass-card {
+  background: linear-gradient(165deg, rgba(9, 20, 40, 0.92), rgba(1, 10, 19, 0.96));
+  border: 1px solid rgba(120, 90, 40, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(240, 230, 210, 0.08),
+    0 16px 38px -18px rgba(0, 0, 0, 0.85);
+}
+
+.hextech-panel {
+  background: rgba(4, 12, 24, 0.88);
+  border: 1px solid rgba(30, 47, 71, 0.95);
+}
+
+.hextech-btn-gold {
+  background: linear-gradient(180deg, #f0e6d2 0%, #c89b3c 35%, #a37a24 100%);
+  border: 1px solid #f0e6d2;
+  color: #010a13;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 10px 24px -10px rgba(200, 155, 60, 0.45);
+}
+
+.hextech-btn-gold:hover {
+  filter: brightness(1.07);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 12px 28px -8px rgba(200, 155, 60, 0.6);
+}
+
+.hextech-btn-cyan {
+  background: linear-gradient(180deg, rgba(10, 200, 185, 0.2) 0%, rgba(3, 151, 171, 0.22) 100%);
+  border: 1px solid rgba(10, 200, 185, 0.65);
+  color: #cdfaf6;
+  box-shadow:
+    inset 0 1px 0 rgba(168, 255, 248, 0.25),
+    0 10px 24px -12px rgba(10, 200, 185, 0.45);
+}
+
+.hextech-btn-cyan:hover {
+  background: linear-gradient(180deg, rgba(10, 200, 185, 0.3) 0%, rgba(3, 151, 171, 0.32) 100%);
+  border-color: #0ac8b9;
+  color: #ffffff;
+}
+
+.step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(120, 90, 40, 0.4);
+  background: rgba(9, 20, 40, 0.8);
+  color: #a09b8c;
+  transition: all 0.2s ease;
+}
+
+.step-pill .step-num {
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 0.7rem;
+  background: rgba(30, 47, 71, 0.85);
+  color: #f0e6d2;
+}
+
+.step-pill.step-active {
+  border-color: rgba(10, 200, 185, 0.75);
+  background: rgba(10, 200, 185, 0.14);
+  color: #a8fff8;
+  box-shadow: 0 0 14px -4px rgba(10, 200, 185, 0.45);
+}
+
+.step-pill.step-active .step-num {
+  background: #0ac8b9;
+  color: #010a13;
+}
+
+.step-pill.step-done {
+  border-color: rgba(200, 155, 60, 0.65);
+  background: rgba(200, 155, 60, 0.1);
+  color: #f0e6d2;
+}
+
+.step-pill.step-done .step-num {
+  background: #c89b3c;
+  color: #010a13;
+}
+
+.role-btn {
+  border: 1px solid rgba(30, 47, 71, 0.95);
+  background: rgba(4, 12, 24, 0.88);
+  transition: all 0.18s ease;
+}
+
+.role-btn:hover {
+  border-color: rgba(200, 155, 60, 0.65);
+}
+
+.role-btn.role-selected {
+  border-color: #0ac8b9;
+  background: linear-gradient(160deg, rgba(10, 200, 185, 0.16), rgba(9, 20, 40, 0.92));
+  box-shadow:
+    inset 0 1px 0 rgba(10, 200, 185, 0.25),
+    0 0 0 1px rgba(10, 200, 185, 0.4);
+}

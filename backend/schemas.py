@@ -1,0 +1,267 @@
+"""Pydantic data contracts for API requests, analytics, Monte Carlo, and AI coaching."""
+
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+Tier = Literal[
+    "UNRANKED",
+    "IRON",
+    "BRONZE",
+    "SILVER",
+    "GOLD",
+    "PLATINUM",
+    "EMERALD",
+    "DIAMOND",
+    "MASTER",
+    "GRANDMASTER",
+    "CHALLENGER",
+]
+
+Role = Literal["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"]
+TimeframeUnit = Literal["weeks", "months"]
+
+
+class PlayerLookupRequest(BaseModel):
+    """Input payload for looking up a Riot account."""
+
+    game_name: str = Field(..., min_length=1, max_length=32, description="Riot ID game name")
+    tag_line: str = Field(..., min_length=1, max_length=10, description="Riot ID tag line without #")
+    region: str = Field(default="EUW1", min_length=2, max_length=8, description="Platform routing code")
+
+
+class AnalyzeRequest(BaseModel):
+    """Input payload to run prescriptive analysis for a target rank and timeframe."""
+
+    puuid: str = Field(..., min_length=3, max_length=128)
+    region: str = Field(default="EUW1", min_length=2, max_length=8)
+    is_demo: bool = False
+    role: Role
+    target_tier: Tier
+    target_division: str | None = Field(default=None, max_length=4)
+    timeframe_value: int = Field(..., ge=1, le=52)
+    timeframe_unit: TimeframeUnit = "weeks"
+    lp_gain: int | None = Field(default=None, ge=10, le=50)
+    lp_loss: int | None = Field(default=None, ge=10, le=50)
+
+
+class MatchSummary(BaseModel):
+    """Normalized per-match statistics for Ranked Solo/Duo (queue=420)."""
+
+    match_id: str
+    champion_name: str
+    role: Role
+    win: bool
+    kills: int = Field(..., ge=0)
+    deaths: int = Field(..., ge=0)
+    assists: int = Field(..., ge=0)
+    cs: int = Field(..., ge=0)
+    cs_per_min: float = Field(..., ge=0.0)
+    vision_score: float = Field(..., ge=0.0)
+    kill_participation: float = Field(..., ge=0.0, le=100.0)
+    damage_dealt: int = Field(..., ge=0)
+    damage_per_min: float = Field(..., ge=0.0)
+    game_duration_sec: int = Field(..., ge=0)
+    game_creation: int = 0
+    is_remake: bool = False
+
+
+class ChampionStat(BaseModel):
+    """Aggregated performance stats for a single champion across recent matches."""
+
+    champion_name: str
+    games: int
+    wins: int
+    losses: int
+    winrate_pct: float
+    avg_kda: float
+    avg_cs_per_min: float
+    avg_damage_per_min: float
+
+
+class RankInfo(BaseModel):
+    """Current Ranked Solo/Duo rank snapshot."""
+
+    tier: Tier
+    division: str | None = None
+    lp: int = 0
+    wins: int = 0
+    losses: int = 0
+    winrate_pct: float = 50.0
+    display_name: str
+    absolute_lp: int
+
+
+class TargetRankOption(BaseModel):
+    """Selectable target rank option strictly higher than the player's current rank."""
+
+    tier: Tier
+    division: str | None = None
+    display_name: str
+    absolute_lp: int
+
+
+class PlayerMetrics(BaseModel):
+    """Aggregated player performance over up to 20 valid Ranked Solo/Duo games."""
+
+    games_analyzed: int
+    recent_winrate_pct: float
+    cs_per_min: float
+    deaths_per_game: float
+    vision_score: float
+    kill_participation: float
+    damage_per_min: float
+    avg_kda: float
+
+
+class MetricComparison(BaseModel):
+    """Comparison of a player metric against the target rank & role benchmark."""
+
+    metric_key: str
+    label: str
+    unit: str
+    player_value: float
+    benchmark_value: float
+    gap_value: float
+    gap_pct: float
+    radar_player_score: float
+    radar_benchmark_score: float = 100.0
+    higher_is_better: bool = True
+    status: Literal["above", "on_par", "below"]
+
+
+class PlayerSummaryResponse(BaseModel):
+    """Response returned on Screen 2 (Goal definition) after player lookup or demo load."""
+
+    puuid: str
+    game_name: str
+    tag_line: str
+    region: str
+    region_label: str
+    summoner_level: int
+    profile_icon_id: int
+    is_demo: bool
+    current_rank: RankInfo
+    detected_role: Role
+    role_counts: dict[str, int]
+    recent_metrics: PlayerMetrics
+    top_champions: list[ChampionStat]
+    available_targets: list[TargetRankOption]
+    estimated_lp_gain: int
+    estimated_lp_loss: int
+    cache_hit: bool = False
+    notice: str | None = None
+
+
+class MonteCarloHistogramBin(BaseModel):
+    """Distribution bin for Monte Carlo simulated games."""
+
+    label: str
+    min_games: int
+    max_games: int
+    count: int
+    pct: float
+
+
+class MonteCarloScenario(BaseModel):
+    """Results of running 1,000 Monte Carlo trajectories for one winrate scenario."""
+
+    label: str
+    winrate_pct: float
+    lp_gain: int
+    lp_loss: int
+    simulations: int
+    expected_lp_per_game: float
+    success_rate_overall_pct: float
+    success_rate_in_deadline_pct: float
+    games_p25: int | None = None
+    games_p50: int | None = None
+    games_p75: int | None = None
+    games_mean: float | None = None
+    games_per_day_p25: float | None = None
+    games_per_day_p50: float | None = None
+    games_per_day_p75: float | None = None
+    reachable: bool
+    feasibility_label: str
+    note: str
+    histogram: list[MonteCarloHistogramBin]
+
+
+class MonteCarloComparison(BaseModel):
+    """Comparison between current winrate trajectory and +3% winrate improvement."""
+
+    start_lp: int
+    goal_lp: int
+    lp_needed: int
+    deadline_days: int
+    current_scenario: MonteCarloScenario
+    improved_scenario: MonteCarloScenario
+    games_saved_p50: int | None = None
+    games_per_day_saved_p50: float | None = None
+    recommended_min_winrate_pct: float
+
+
+class CoachGapItem(BaseModel):
+    """Structured coaching insight for one priority performance gap."""
+
+    metric_key: str
+    metric_label: str
+    diagnosis: str
+    actionable_drill: str
+    target_benchmark: str
+
+
+class CoachChampionTip(BaseModel):
+    """Champion-specific improvement tip."""
+
+    champion_name: str
+    tip: str
+
+
+class CoachPlan(BaseModel):
+    """Prescriptive coaching report produced by OpenRouter or deterministic fallback."""
+
+    source: Literal["openrouter", "fallback"]
+    model_used: str
+    headline: str
+    summary: str
+    priority_gaps: list[CoachGapItem]
+    champion_tips: list[CoachChampionTip]
+    weekly_focus: list[str]
+    reality_check: str
+
+
+class AnalysisResponse(BaseModel):
+    """Full prescriptive dashboard payload returned to Screen 3."""
+
+    player_name: str
+    tag_line: str
+    region: str
+    is_demo: bool
+    role: Role
+    role_label: str
+    current_rank: RankInfo
+    target_rank: TargetRankOption
+    timeframe_value: int
+    timeframe_unit: TimeframeUnit
+    deadline_days: int
+    recent_metrics: PlayerMetrics
+    top_champions: list[ChampionStat]
+    radar_comparisons: list[MetricComparison]
+    priority_gaps: list[MetricComparison]
+    montecarlo: MonteCarloComparison
+    coach_plan: CoachPlan
+
+
+class HealthResponse(BaseModel):
+    """Health & operational observability response."""
+
+    status: str
+    app_port: int
+    riot_api_configured: bool
+    openrouter_configured: bool
+    openrouter_model: str
+    demo_use_live_ai: bool
+    cache_stats: dict[str, int]

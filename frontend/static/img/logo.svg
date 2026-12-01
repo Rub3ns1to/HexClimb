@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" role="img" aria-label="HexClimb Emblem">
+  <defs>
+    <linearGradient id="goldBright" x1="18" y1="12" x2="102" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F0E6D2" />
+      <stop offset="45%" stop-color="#C89B3C" />
+      <stop offset="100%" stop-color="#785A28" />
+    </linearGradient>
+    <linearGradient id="goldShade" x1="30" y1="26" x2="90" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C89B3C" />
+      <stop offset="100%" stop-color="#6B4D1E" />
+    </linearGradient>
+    <linearGradient id="cyanCrystal" x1="60" y1="18" x2="60" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#B8FFF9" />
+      <stop offset="45%" stop-color="#0AC8B9" />
+      <stop offset="100%" stop-color="#03889E" />
+    </linearGradient>
+    <filter id="cyanGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2.6" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Outer Piltover Art Deco Diamond Frame with side notches -->
+  <path
+    d="M60 7 L93 40 L93 47 L105 60 L93 73 L93 80 L60 113 L27 80 L27 73 L15 60 L27 47 L27 40 Z"
+    fill="#010A13"
+    fill-opacity="0.88"
+    stroke="url(#goldBright)"
+    stroke-width="2.2"
+    stroke-linejoin="miter"
+  />
+  <!-- Inner Thin Brass Diamond -->
+  <polygon
+    points="60,15 103,60 60,105 17,60"
+    stroke="url(#goldShade)"
+    stroke-width="1.35"
+    fill="none"
+    opacity="0.9"
+  />
+
+  <!-- Left Gold Pillar + Left Crossbar half -->
+  <polygon points="34,42 46,31 46,84 34,94" fill="url(#goldBright)" />
+  <polygon points="40,36.5 46,31 46,84 40,89" fill="url(#goldShade)" opacity="0.55" />
+  <polygon points="46,55 62,55 54,64 46,64" fill="url(#goldBright)" />
+
+  <!-- Right Gold Pillar + Right Crossbar half -->
+  <polygon points="74,36 86,26 86,78 74,89" fill="url(#goldBright)" />
+  <polygon points="80,31 86,26 86,78 80,83.5" fill="url(#goldShade)" opacity="0.55" />
+  <polygon points="66,56 74,56 74,65 58,65" fill="url(#goldBright)" />
+
+  <!-- Glowing Arcane Cyan Upward Crystal Arrow -->
+  <g filter="url(#cyanGlow)">
+    <polygon
+      points="60,22 71,38 64.5,38 64.5,86 60,96 55.5,86 55.5,38 49,38"
+      fill="url(#cyanCrystal)"
+    />
+    <polygon
+      points="60,22 65.5,38 60,38 60,96 55.5,86 55.5,38 49,38"
+      fill="#D7FFFB"
+      opacity="0.28"
+    />
+  </g>
+</svg>

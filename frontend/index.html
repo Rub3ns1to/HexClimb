@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#010a13" />
+  <title>HexClimb — Planificador Prescriptivo de Ranked con Montecarlo e IA</title>
+  <link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Rajdhani', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            hextech: {
+              bg: '#010a13',
+              navy: '#091428',
+              surface: '#0a1628',
+              panel: '#040c18',
+              border: '#1e2f47',
+              brass: '#785a28',
+              gold: '#c89b3c',
+              goldLight: '#f0e6d2',
+              cyan: '#0ac8b9',
+              arcane: '#0397ab',
+              deepBlue: '#005a82',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body class="bg-hextech-bg text-[#f0e6d2] min-h-screen flex flex-col antialiased selection:bg-[#0ac8b9]/30 selection:text-[#cdfaf6]">
+  <!-- Ambient Hextech Background -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+    <div class="absolute -top-36 -left-24 w-[28rem] h-[28rem] rounded-full bg-[#005a82]/25 blur-3xl"></div>
+    <div class="absolute top-1/4 -right-28 w-[26rem] h-[26rem] rounded-full bg-[#c89b3c]/12 blur-3xl"></div>
+    <div class="absolute bottom-0 left-1/3 w-[24rem] h-[24rem] rounded-full bg-[#0ac8b9]/10 blur-3xl"></div>
+    <div class="bg-grid-pattern absolute inset-0 opacity-35"></div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="border-b border-[#785a28]/45 bg-[#010a13]/90 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+      <button id="brand-home-btn" type="button" class="flex items-center gap-3 text-left group cursor-pointer">
+        <img
+          src="/static/img/logo.svg"
+          alt="HexClimb logo"
+          class="w-11 h-11 shrink-0 drop-shadow-[0_0_12px_rgba(10,200,185,0.28)] group-hover:scale-105 transition-transform"
+        />
+        <div>
+          <span class="font-display text-2xl font-bold tracking-wider uppercase">
+            <span class="text-[#f0e6d2]">HEX</span><span class="text-[#c89b3c]">CLIMB</span>
+          </span>
+          <p class="text-[10px] uppercase tracking-[0.22em] text-[#0ac8b9]/85 font-semibold -mt-0.5">
+            Prescriptive Ranked Analytics
+          </p>
+        </div>
+      </button>
+
+      <!-- Step Indicator -->
+      <nav aria-label="Progreso" class="flex items-center gap-2 sm:gap-3 text-xs font-medium">
+        <div id="step-pill-1" class="step-pill step-active">
+          <span class="step-num">1</span>
+          <span class="hidden sm:inline">Cuenta</span>
+        </div>
+        <span class="text-[#785a28]">→</span>
+        <div id="step-pill-2" class="step-pill">
+          <span class="step-num">2</span>
+          <span class="hidden sm:inline">Objetivo</span>
+        </div>
+        <span class="text-[#785a28]">→</span>
+        <div id="step-pill-3" class="step-pill">
+          <span class="step-num">3</span>
+          <span class="hidden sm:inline">Plan</span>
+        </div>
+      </nav>
+
+      <!-- System Status Pill -->
+      <div id="system-status-pill" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#091428]/90 border border-[#785a28]/45 text-xs text-[#f0e6d2]">
+        <span id="status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+        <span id="status-text">Comprobando API...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+    <!-- Global Alert Banner -->
+    <div id="global-alert" class="hidden mb-6 rounded-xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start gap-3">
+        <span id="global-alert-icon" class="mt-0.5 text-lg">⚠️</span>
+        <div>
+          <p id="global-alert-title" class="font-semibold text-sm"></p>
+          <p id="global-alert-message" class="text-xs sm:text-sm opacity-90 mt-0.5"></p>
+        </div>
+      </div>
+      <div id="global-alert-actions" class="flex items-center gap-2 shrink-0"></div>
+    </div>
+
+    <!-- SCREEN 1: SEARCH -->
+    <section id="screen-search" class="space-y-8">
+      <div class="text-center max-w-3xl mx-auto space-y-4 pt-2">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[#091428]/90 border border-[#c89b3c]/45 text-[#0ac8b9] text-xs font-semibold tracking-wider uppercase">
+          Montecarlo (1.000 sims) · Benchmarks por Rol · Coach IA
+        </span>
+        <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#f0e6d2]">
+          Deja de mirar el pasado.
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#f0e6d2] via-[#c89b3c] to-[#0ac8b9]">
+            Calcula tu ruta real hacia tu próximo rango.
+          </span>
+        </h1>
+        <p class="text-[#a09b8c] text-sm sm:text-base leading-relaxed">
+          Analizamos tus últimas 20 partidas de Ranked Solo/Duo, detectamos tus brechas frente a tu rango objetivo
+          y simulamos exactamente cuántas partidas al día necesitas según tu winrate y ganancias de LP.
+        </p>
+      </div>
+
+      <!-- Search Card -->
+      <div class="max-w-2xl mx-auto glass-card rounded-2xl p-6 sm:p-8 shadow-2xl">
+        <form id="lookup-form" class="space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+            <div class="sm:col-span-5">
+              <label for="input-game-name" class="block text-xs font-semibold uppercase tracking-wider text-[#c89b3c] mb-1.5">
+                Riot ID (Usuario)
+              </label>
+              <input
+                id="input-game-name"
+                type="text"
+                required
+                maxlength="32"
+                placeholder="Ej. Faker"
+                class="w-full rounded-xl bg-[#040c18] border border-[#1e2f47] px-4 py-3 text-sm text-[#f0e6d2] placeholder-[#5b6578] focus:outline-none focus:border-[#c89b3c] focus:ring-1 focus:ring-[#c89b3c] transition"
+              />
+            </div>
+
+            <div class="sm:col-span-3">
+              <label for="input-tag-line" class="block text-xs font-semibold uppercase tracking-wider text-[#c89b3c] mb-1.5">
+                #TAG
+              </label>
+              <div class="relative">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#785a28] text-sm font-bold">#</span>
+                <input
+                  id="input-tag-line"
+                  type="text"
+                  required
+                  maxlength="10"
+                  placeholder="EUW"
+                  class="w-full rounded-xl bg-[#040c18] border border-[#1e2f47] pl-8 pr-3 py-3 text-sm text-[#f0e6d2] placeholder-[#5b6578] focus:outline-none focus:border-[#c89b3c] focus:ring-1 focus:ring-[#c89b3c] transition"
+                />
+              </div>
+            </div>
+
+            <div class="sm:col-span-4">
+              <label for="input-region" class="block text-xs font-semibold uppercase tracking-wider text-[#c89b3c] mb-1.5">
+                Región
+              </label>
+              <select
+                id="input-region"
+                class="w-full rounded-xl bg-[#040c18] border border-[#1e2f47] px-3.5 py-3 text-sm text-[#f0e6d2] focus:outline-none focus:border-[#c89b3c] focus:ring-1 focus:ring-[#c89b3c] transition"
+              >
+                <option value="EUW1">EU West (EUW)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 pt-1">
+            <button
+              id="btn-lookup"
+              type="submit"
+              class="flex-1 inline-flex items-center justify-center gap-2 rounded-xl hextech-btn-gold font-bold text-sm px-5 py-3.5 transition cursor-pointer disabled:opacity-60"
+            >
+              <span>Analizar perfil en Riot API</span>
+              <span>→</span>
+            </button>
+
+            <button
+              id="btn-demo"
+              type="button"
+              class="inline-flex items-center justify-center gap-2 rounded-xl hextech-btn-cyan font-semibold text-sm px-5 py-3.5 transition cursor-pointer disabled:opacity-60"
+            >
+              <span>Probar con jugador de ejemplo (Modo Demo)</span>
+            </button>
+          </div>
+        </form>
+
+        <div class="mt-5 pt-4 border-t border-[#785a28]/30 flex flex-wrap items-center justify-between gap-2 text-xs text-[#a09b8c]">
+          <span>Solo Ranked Solo/Duo (<code class="text-[#0ac8b9]">queue=420</code>) · Sin scraping</span>
+          <span>Caché SQLite activa para proteger rate limits</span>
+        </div>
+      </div>
+
+      <!-- Feature Highlights -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+        <div class="glass-card rounded-xl p-5 space-y-2">
+          <div class="text-[#0ac8b9] font-display font-bold text-lg tracking-wide">01 · Simulación de Montecarlo</div>
+          <p class="text-xs text-[#a09b8c] leading-relaxed">
+            1.000 trayectorias aleatorias en NumPy para estimar rango realista P25–P75 de partidas y comparar tu ritmo actual vs mejorar un +3 % de winrate.
+          </p>
+        </div>
+        <div class="glass-card rounded-xl p-5 space-y-2">
+          <div class="text-[#c89b3c] font-display font-bold text-lg tracking-wide">02 · Radar vs Rango Objetivo</div>
+          <p class="text-xs text-[#a09b8c] leading-relaxed">
+            Compara CS/min, muertes/partida, visión, participación en kills y daño/min frente a benchmarks específicos de tu rol y liga objetivo.
+          </p>
+        </div>
+        <div class="glass-card rounded-xl p-5 space-y-2">
+          <div class="text-[#f0e6d2] font-display font-bold text-lg tracking-wide">03 · Coach IA Prescriptivo</div>
+          <p class="text-xs text-[#a09b8c] leading-relaxed">
+            Traduce tus 2–3 brechas estadísticas principales en reglas prácticas in-game adaptadas a tus campeones más jugados.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: GOAL DEFINITION -->
+    <section id="screen-goal" class="hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-[#f0e6d2]">Define tu objetivo de ascenso</h2>
+          <p class="text-sm text-[#a09b8c]">Confirma tu rol principal, elige hasta qué rango quieres subir y en cuánto tiempo.</p>
+        </div>
+        <button
+          id="btn-back-search"
+          type="button"
+          class="rounded-xl border border-[#785a28]/60 hover:border-[#c89b3c] bg-[#091428]/80 px-4 py-2 text-xs font-semibold text-[#f0e6d2] transition cursor-pointer"
+        >
+          ← Buscar otra cuenta
+        </button>
+      </div>
+
+      <!-- Player Snapshot Card -->
+      <div id="player-snapshot-card" class="glass-card rounded-2xl p-6"></div>
+
+      <!-- Goal Configuration Form -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 glass-card rounded-2xl p-6 space-y-6">
+          <form id="goal-form" class="space-y-6">
+            <!-- Role Selector -->
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label class="text-xs font-semibold uppercase tracking-wider text-[#c89b3c]">
+                  Rol principal a analizar
+                </label>
+                <span class="text-xs text-[#a09b8c]">Puedes corregirlo si juegas otro rol</span>
+              </div>
+              <div id="role-selector-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+            </div>
+
+            <!-- Target Rank & Timeframe -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="select-target-rank" class="block text-xs font-semibold uppercase tracking-wider text-[#c89b3c] mb-1.5">
+                  ¿A qué rango quieres llegar?
+                </label>
+                <select
+                  id="select-target-rank"
+                  required
+                  class="w-full rounded-xl bg-[#040c18] border border-[#1e2f47] px-3.5 py-3 text-sm text-[#f0e6d2] focus:outline-none focus:border-[#0ac8b9] transition"
+                ></select>
+              </div>
+
+              <div>
+                <label for="input-timeframe-value" class="block text-xs font-semibold uppercase tracking-wider text-[#c89b3c] mb-1.5">
+                  Plazo deseado
+                </label>
+                <div class="flex gap-2">
+                  <input
+                    id="input-timeframe-value"
+                    type="number"
+                    min="1"
+                    max="52"
+                    value="8"
+                    required
+                    class="w-24 rounded-xl bg-[#040c18] border border-[#1e2f47] px-3.5 py-3 text-sm text-[#f0e6d2] focus:outline-none focus:border-[#0ac8b9] transition"
+                  />
+                  <select
+                    id="select-timeframe-unit"
+                    class="flex-1 rounded-xl bg-[#040c18] border border-[#1e2f47] px-3.5 py-3 text-sm text-[#f0e6d2] focus:outline-none focus:border-[#0ac8b9] transition"
+                  >
+                    <option value="weeks">Semanas</option>
+                    <option value="months">Meses</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Optional Advanced LP Gains -->
+            <details class="rounded-xl hextech-panel p-4">
+              <summary class="cursor-pointer text-xs font-semibold text-[#f0e6d2] select-none">
+                Ajuste avanzado de LP (+LP / -LP por partida)
+              </summary>
+              <p class="text-xs text-[#a09b8c] mt-2 mb-3">
+                La API pública de Riot no expone el MMR oculto exacto. Estimamos tus ganancias automáticamente según tu winrate, pero puedes ajustarlas si conoces tus LP reales.
+              </p>
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label for="input-lp-gain" class="block text-xs text-[#a09b8c] mb-1">LP medios por victoria</label>
+                  <input
+                    id="input-lp-gain"
+                    type="number"
+                    min="10"
+                    max="50"
+                    class="w-full rounded-lg bg-[#010a13] border border-[#1e2f47] px-3 py-2 text-sm text-[#f0e6d2] focus:outline-none focus:border-[#0ac8b9]"
+                  />
+                </div>
+                <div>
+                  <label for="input-lp-loss" class="block text-xs text-[#a09b8c] mb-1">LP medios por derrota</label>
+                  <input
+                    id="input-lp-loss"
+                    type="number"
+                    min="10"
+                    max="50"
+                    class="w-full rounded-lg bg-[#010a13] border border-[#1e2f47] px-3 py-2 text-sm text-[#f0e6d2] focus:outline-none focus:border-[#0ac8b9]"
+                  />
+                </div>
+              </div>
+            </details>
+
+            <button
+              id="btn-generate-plan"
+              type="submit"
+              class="w-full inline-flex items-center justify-center gap-2 rounded-xl hextech-btn-cyan font-bold text-sm px-6 py-3.5 transition cursor-pointer disabled:opacity-60"
+            >
+              <span>Ejecutar Simulación y Generar Plan</span>
+              <span>→</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Recent Pool Summary -->
+        <div class="lg:col-span-5 glass-card rounded-2xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-lg font-bold text-[#f0e6d2]">Campeones más jugados (últimas 20)</h3>
+            <span class="text-xs text-[#c89b3c] font-semibold">Solo/Duo</span>
+          </div>
+          <div id="goal-champions-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: RESULTS DASHBOARD -->
+    <section id="screen-dashboard" class="hidden space-y-6">
+      <!-- Header Banner -->
+      <div id="dashboard-header" class="glass-card rounded-2xl p-5 sm:p-6"></div>
+
+      <!-- Monte Carlo Section -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 space-y-4">
+          <div id="montecarlo-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+          <div id="montecarlo-insight-banner" class="glass-card rounded-xl p-4 text-xs sm:text-sm"></div>
+        </div>
+        <div class="lg:col-span-5 glass-card rounded-2xl p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="font-display text-lg font-bold text-[#f0e6d2]">Distribución de partidas (1.000 sims)</h3>
+              <p class="text-xs text-[#a09b8c]">Frecuencia de partidas necesarias en el escenario actual</p>
+            </div>
+          </div>
+          <div class="relative flex-1 min-h-[240px]">
+            <canvas id="montecarlo-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Radar & Metrics Comparison Section -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 glass-card rounded-2xl p-5 flex flex-col">
+          <div class="mb-2">
+            <h3 class="font-display text-lg font-bold text-[#f0e6d2]">Radar comparativo vs Rango Objetivo</h3>
+            <p class="text-xs text-[#a09b8c]">Base 100 = media del rango objetivo (en muertes, más hacia fuera significa morir menos)</p>
+          </div>
+          <div class="relative flex-1 min-h-[300px]">
+            <canvas id="radar-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 glass-card rounded-2xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-display text-lg font-bold text-[#f0e6d2]">Desglose de métricas (últimas 20 partidas)</h3>
+              <p class="text-xs text-[#a09b8c]">Valores reales frente al estándar del rol en el rango objetivo</p>
+            </div>
+          </div>
+          <div id="metrics-table-container" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- AI Coach Action Plan -->
+      <div id="coach-section" class="glass-card rounded-2xl p-6 space-y-6"></div>
+    </section>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="hidden fixed inset-0 z-50 bg-[#010a13]/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="glass-card rounded-2xl p-6 max-w-sm w-full text-center space-y-3 border border-[#0ac8b9]/45">
+        <div class="w-10 h-10 mx-auto rounded-full border-2 border-[#0ac8b9] border-t-transparent animate-spin"></div>
+        <p id="loading-title" class="font-display text-xl font-bold text-[#f0e6d2]">Procesando datos...</p>
+        <p id="loading-subtitle" class="text-xs text-[#a09b8c]">Consultando métricas y simulando trayectorias.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-[#785a28]/35 bg-[#010a13]/95 py-5 px-4 text-center text-[11px] text-[#7a7d85]">
+    <div class="max-w-6xl mx-auto space-y-1">
+      <p>
+        <span class="text-[#c89b3c] font-semibold">HexClimb</span> — Proyecto de portfolio ASIR + Máster en IA y Big Data (FastAPI · NumPy · SQLite · OpenRouter).
+      </p>
+      <p>
+        HexClimb isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.
+      </p>
+    </div>
+  </footer>
+
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>

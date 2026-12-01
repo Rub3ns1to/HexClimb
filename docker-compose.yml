@@ -1,0 +1,11 @@
+services:
+  lol-climb-coach:
+    build: .
+    container_name: lol-climb-coach
+    env_file:
+      - .env
+    ports:
+      - "${APP_PORT:-8001}:${APP_PORT:-8001}"
+    volumes:
+      - ./data/cache:/app/data/cache
+    restart: unless-stopped
