@@ -68,8 +68,9 @@ El proyecto incluye `.env.example` y un `.env` listo para pegar tus claves:
 
 ```env
 RIOT_API_KEY=
+COACH_MODE=expert
 OPENROUTER_API_KEY=
-OPENROUTER_MODEL=google/gemini-2.0-flash-001
+OPENROUTER_MODEL=openrouter/free
 APP_HOST=0.0.0.0
 APP_PORT=8001
 SQLITE_DB_PATH=data/cache/lol_cache.db
@@ -77,8 +78,22 @@ CACHE_TTL_MINUTES=20
 DEMO_USE_LIVE_AI=false
 ```
 
-- **Nota sobre la Riot API Key**: la *Development API Key* del portal de Riot caduca cada **24 horas**. Si caduca o todavía no la has pegado, puedes usar el **Modo Demo** en cualquier momento; cuando compruebes que el flujo te convence, puedes solicitar una *Personal API Key* fija desde [developer.riotgames.com](https://developer.riotgames.com/).
-- **OpenRouter**: si `OPENROUTER_API_KEY` está vacía (o en Modo Demo con `DEMO_USE_LIVE_AI=false`), se activa automáticamente el motor de coaching prescriptivo local basado en los cálculos exactos del backend.
+- **Motor ML + Sistema Experto (`COACH_MODE=expert`, por defecto, 0 €):** ejecuta los modelos locales `scikit-learn` (`win_predictor.joblib` y `elo_estimator.joblib`) junto con el Sistema Experto basado en arquetipos de Data Dragon, telemetría de mapa/objetivos y análisis de *tilt* sin coste por petición.
+- **OpenRouter (`COACH_MODE=openrouter`, opcional):** añade redacción en prosa generativa sobre el análisis del modelo ML cuando configuras `OPENROUTER_API_KEY`.
+- **Riot API Key:** con una *Personal API Key* no caduca cada 24h; si no hay clave configurada, el **Modo Demo** permite probar toda la aplicación al instante.
+
+### 2. Pipeline ETL real y reentrenamiento ML (Opcional / Big Data)
+
+```bash
+# 1. Sincronizar catálogo oficial de campeones y arquetipos (Data Dragon, sin API key)
+python -m ml.sync_ddragon
+
+# 2. Recolectar partidas reales (10 filas por llamada a MATCH-V5, respetando rate limits)
+python -m ml.collect_dataset --region EUW1 --matches-per-tier 40 --output data/ml_dataset.csv
+
+# 3. Reentrenar modelos ML y actualizar benchmarks.json empíricos del parche actual
+python -m ml.train_model --dataset data/ml_dataset.csv
+```
 
 ### 2. Opción A — Arrancar con Docker (1 comando)
 

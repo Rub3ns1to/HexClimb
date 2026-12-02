@@ -1,0 +1,11 @@
+{
+  "source": "bootstrap_benchmarks",
+  "samples_trained": 6500,
+  "real_matches_count": 0,
+  "win_model_auc": 0.989,
+  "win_model_accuracy": 0.944,
+  "elo_model_mae_lp": 294.6,
+  "elo_model_r2": 0.879,
+  "patch": "16.23.1",
+  "trained_at": "2026-12-02 11:59 UTC"
+}

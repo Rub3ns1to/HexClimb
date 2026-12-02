@@ -106,12 +106,20 @@ export function updateSystemStatus(health) {
 
   if (health.riot_api_configured) {
     dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-    text.textContent = health.openrouter_configured
-      ? 'Riot API + OpenRouter listos'
-      : 'Riot API lista · Coach local';
+    if (health.coach_mode === 'expert') {
+      text.textContent = health.ml_model_ready
+        ? 'Riot API + ML & Experto (0 €)'
+        : 'Riot API lista · Experto local';
+    } else {
+      text.textContent = health.openrouter_configured
+        ? 'Riot API + OpenRouter listos'
+        : 'Riot API lista · Experto local';
+    }
   } else {
     dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-    text.textContent = 'Sin Riot Key · Modo Demo listo';
+    text.textContent = health.ml_model_ready
+      ? 'Modo Demo · ML & Experto listos'
+      : 'Sin Riot Key · Modo Demo listo';
   }
 }
 
@@ -509,12 +517,138 @@ export function renderDashboard(analysis, { onEditGoal, onNewSearch }) {
     })
     .join('');
 
+  // ML Insights, Counterfactual Impact & Map/Tilt Telemetry
+  const mlSection = document.getElementById('ml-insights-section');
+  const ml = analysis.ml_insights;
+  if (!ml) {
+    mlSection.innerHTML = '';
+    mlSection.classList.add('hidden');
+  } else {
+    mlSection.classList.remove('hidden');
+    const card = ml.model_card;
+    const sourceBadge =
+      card.source === 'real_riot_api'
+        ? `Riot API real (${escapeHtml(card.real_matches_count)} part.)`
+        : `Bootstrap benchmarks (${escapeHtml(card.samples_trained)} muestras)`;
+    const deltaSign = ml.lp_delta_vs_current >= 0 ? '+' : '';
+    const deltaColor =
+      ml.lp_delta_vs_current >= 100
+        ? 'text-emerald-300'
+        : ml.lp_delta_vs_current <= -100
+          ? 'text-rose-300'
+          : 'text-[#0ac8b9]';
+
+    const impactsHtml =
+      ml.metric_impacts && ml.metric_impacts.length > 0
+        ? ml.metric_impacts
+            .map((impItem) => {
+              const barW = Math.max(12, Math.min(100, Math.round((impItem.estimated_wr_gain_pct / 6) * 100)));
+              return `
+                <div class="rounded-lg bg-[#040c18]/90 border border-[#1e2f47] p-2.5 space-y-1.5">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="font-semibold text-[#f0e6d2]">${escapeHtml(impItem.label)}</span>
+                    <span class="font-mono font-bold text-emerald-300">+${escapeHtml(impItem.estimated_wr_gain_pct)}% WR</span>
+                  </div>
+                  <div class="flex items-center justify-between text-[11px] text-[#a09b8c]">
+                    <span>Actual: ${escapeHtml(impItem.current_value)} → Meta: ${escapeHtml(impItem.target_value)}</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-[#091428] overflow-hidden">
+                    <div class="h-full rounded-full bg-[#0ac8b9]" style="width: ${barW}%"></div>
+                  </div>
+                </div>
+              `;
+            })
+            .join('')
+        : '<div class="rounded-lg bg-[#040c18]/90 border border-[#1e2f47] p-3 text-xs text-[#a09b8c]">Tus métricas están en línea o por encima del rango objetivo.</div>';
+
+    const tilt = ml.tilt_analysis;
+    const tiltBadge =
+      tilt.tilt_risk === 'alto'
+        ? 'bg-rose-500/15 border-rose-500/40 text-rose-300'
+        : tilt.tilt_risk === 'moderado'
+          ? 'bg-amber-500/15 border-amber-500/40 text-amber-300'
+          : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300';
+
+    const rm = analysis.recent_metrics;
+    mlSection.innerHTML = `
+      <div class="lg:col-span-4 glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] uppercase tracking-wider text-[#0ac8b9] font-semibold">Motor ML Explicable</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-[#091428] border border-[#1e2f47] text-[#c89b3c] font-semibold">Parche ${escapeHtml(card.patch)}</span>
+          </div>
+          <h3 class="font-display text-xl font-bold text-[#f0e6d2]">Rango Equivalente (ML)</h3>
+          <div class="rounded-xl bg-[#040c18]/90 border border-[#1e2f47] p-3.5 space-y-1">
+            <div class="font-display text-2xl font-bold text-[#c89b3c]">${escapeHtml(ml.equivalent_rank_display)}</div>
+            <div class="text-xs text-[#a09b8c]">
+              Diferencia vs liga actual: <strong class="${deltaColor}">${deltaSign}${escapeHtml(ml.lp_delta_vs_current)} LP</strong>
+            </div>
+            <div class="text-xs text-[#a09b8c]">
+              Winrate predicho por rendimiento: <strong class="text-[#f0e6d2]">${escapeHtml(ml.predicted_winrate_pct)}%</strong>
+            </div>
+          </div>
+        </div>
+        <div class="pt-3 border-t border-[#1e2f47] text-[11px] text-[#a09b8c] space-y-1">
+          <div>Origen: <strong class="text-[#f0e6d2]">${sourceBadge}</strong></div>
+          <div>Validación CV: <strong class="text-[#0ac8b9]">AUC ${escapeHtml(card.win_model_auc)}</strong> · MAE Elo <strong class="text-[#f0e6d2]">±${escapeHtml(card.elo_model_mae_lp)} LP</strong></div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-4 glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] uppercase tracking-wider text-[#c89b3c] font-semibold">What-If Contrafactual</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 font-semibold">+${escapeHtml(ml.combined_wr_gain_pct)}% WR pot.</span>
+          </div>
+          <h3 class="font-display text-xl font-bold text-[#f0e6d2]">Impacto real por brecha</h3>
+          <div class="space-y-2">${impactsHtml}</div>
+        </div>
+        <div class="text-[11px] text-[#a09b8c] pt-2 border-t border-[#1e2f47]">
+          Simula el cambio de probabilidad de victoria en <code>HistGradientBoosting</code> al igualar cada métrica al rango objetivo.
+        </div>
+      </div>
+
+      <div class="lg:col-span-4 glass-card rounded-2xl p-5 flex flex-col justify-between space-y-4">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] uppercase tracking-wider text-[#0ac8b9] font-semibold">Telemetría &amp; Tilt</span>
+            <span class="text-[11px] px-2 py-0.5 rounded-full border font-semibold ${tiltBadge}">Tilt ${escapeHtml(tilt.tilt_risk)}</span>
+          </div>
+          <h3 class="font-display text-xl font-bold text-[#f0e6d2]">Mapa, Objetivos y Sesiones</h3>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="rounded-lg bg-[#040c18]/90 border border-[#1e2f47] p-2.5">
+              <div class="text-[10px] text-[#a09b8c]">Control Wards / part.</div>
+              <div class="font-display text-lg font-bold text-[#f0e6d2]">${escapeHtml(rm.control_wards_per_game)}</div>
+            </div>
+            <div class="rounded-lg bg-[#040c18]/90 border border-[#1e2f47] p-2.5">
+              <div class="text-[10px] text-[#a09b8c]">CS al min 10</div>
+              <div class="font-display text-lg font-bold text-[#f0e6d2]">${escapeHtml(rm.cs_at_10)}</div>
+            </div>
+            <div class="rounded-lg bg-[#040c18]/90 border border-[#1e2f47] p-2.5">
+              <div class="text-[10px] text-[#a09b8c]">Daño a objetivos</div>
+              <div class="font-display text-lg font-bold text-[#0ac8b9]">${escapeHtml(Math.round(rm.objective_damage_per_game))}</div>
+            </div>
+            <div class="rounded-lg bg-[#040c18]/90 border border-[#1e2f47] p-2.5">
+              <div class="text-[10px] text-[#a09b8c]">Tiempo muerto</div>
+              <div class="font-display text-lg font-bold text-[#c89b3c]">${escapeHtml(rm.time_dead_pct)}%</div>
+            </div>
+          </div>
+        </div>
+        <div class="rounded-lg bg-[#040c18]/90 border border-[#1e2f47] p-2.5 text-[11px] text-[#e6dfd1] leading-relaxed">
+          ${escapeHtml(tilt.recommendation)}
+        </div>
+      </div>
+    `;
+  }
+
   // AI Coach Plan Section
   const coach = analysis.coach_plan;
   const coachBadge =
     coach.source === 'openrouter'
       ? `<span class="px-3 py-1 rounded-full bg-[#0ac8b9]/15 border border-[#0ac8b9]/45 text-[#a8fff8] text-xs font-semibold">Coach IA · OpenRouter (${escapeHtml(coach.model_used)})</span>`
-      : `<span class="px-3 py-1 rounded-full bg-[#c89b3c]/15 border border-[#c89b3c]/45 text-[#f0e6d2] text-xs font-semibold">${escapeHtml(coach.model_used)}</span>`;
+      : coach.source === 'expert_ml'
+        ? `<span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/45 text-emerald-200 text-xs font-semibold">Sistema Experto + ML (0 €) · ${escapeHtml(coach.model_used)}</span>`
+        : `<span class="px-3 py-1 rounded-full bg-[#c89b3c]/15 border border-[#c89b3c]/45 text-[#f0e6d2] text-xs font-semibold">${escapeHtml(coach.model_used)}</span>`;
 
   document.getElementById('coach-section').innerHTML = `
     <div class="space-y-2 border-b border-[#785a28]/35 pb-4">

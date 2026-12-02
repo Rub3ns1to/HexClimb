@@ -29,7 +29,17 @@
       "damage_per_min": 745.0,
       "game_duration_sec": 1920,
       "game_creation": 1763990000000,
-      "is_remake": false
+      "is_remake": false,
+      "gold_per_min": 428.0,
+      "control_wards": 2,
+      "wards_placed": 11,
+      "wards_killed": 3,
+      "objective_damage": 8900,
+      "turret_damage": 3850,
+      "cs_at_10": 72.0,
+      "time_dead_pct": 8.4,
+      "solo_kills": 2,
+      "epic_takedowns": 3
     },
     {
       "match_id": "EUW1_DEMO_002",
@@ -46,8 +56,18 @@
       "damage_dealt": 20300,
       "damage_per_min": 700.0,
       "game_duration_sec": 1740,
-      "game_creation": 1763982000000,
-      "is_remake": false
+      "game_creation": 1763987400000,
+      "is_remake": false,
+      "gold_per_min": 418.0,
+      "control_wards": 1,
+      "wards_placed": 10,
+      "wards_killed": 2,
+      "objective_damage": 7400,
+      "turret_damage": 3400,
+      "cs_at_10": 69.0,
+      "time_dead_pct": 6.9,
+      "solo_kills": 2,
+      "epic_takedowns": 2
     },
     {
       "match_id": "EUW1_DEMO_003",
@@ -64,8 +84,18 @@
       "damage_dealt": 18900,
       "damage_per_min": 630.0,
       "game_duration_sec": 1800,
-      "game_creation": 1763975000000,
-      "is_remake": false
+      "game_creation": 1763985000000,
+      "is_remake": false,
+      "gold_per_min": 362.0,
+      "control_wards": 0,
+      "wards_placed": 8,
+      "wards_killed": 1,
+      "objective_damage": 3100,
+      "turret_damage": 1200,
+      "cs_at_10": 64.0,
+      "time_dead_pct": 14.2,
+      "solo_kills": 1,
+      "epic_takedowns": 1
     },
     {
       "match_id": "EUW1_DEMO_004",
@@ -83,7 +113,17 @@
       "damage_per_min": 670.0,
       "game_duration_sec": 2040,
       "game_creation": 1763960000000,
-      "is_remake": false
+      "is_remake": false,
+      "gold_per_min": 405.0,
+      "control_wards": 1,
+      "wards_placed": 10,
+      "wards_killed": 2,
+      "objective_damage": 7800,
+      "turret_damage": 3200,
+      "cs_at_10": 68.0,
+      "time_dead_pct": 10.1,
+      "solo_kills": 1,
+      "epic_takedowns": 3
     },
     {
       "match_id": "EUW1_DEMO_005",
@@ -100,8 +140,18 @@
       "damage_dealt": 20480,
       "damage_per_min": 640.0,
       "game_duration_sec": 1920,
-      "game_creation": 1763950000000,
-      "is_remake": false
+      "game_creation": 1763957400000,
+      "is_remake": false,
+      "gold_per_min": 374.0,
+      "control_wards": 1,
+      "wards_placed": 9,
+      "wards_killed": 1,
+      "objective_damage": 4100,
+      "turret_damage": 1650,
+      "cs_at_10": 66.0,
+      "time_dead_pct": 12.6,
+      "solo_kills": 0,
+      "epic_takedowns": 1
     },
     {
       "match_id": "EUW1_DEMO_006",
@@ -118,8 +168,18 @@
       "damage_dealt": 19600,
       "damage_per_min": 700.0,
       "game_duration_sec": 1680,
-      "game_creation": 1763940000000,
-      "is_remake": false
+      "game_creation": 1763954900000,
+      "is_remake": false,
+      "gold_per_min": 434.0,
+      "control_wards": 2,
+      "wards_placed": 11,
+      "wards_killed": 3,
+      "objective_damage": 6900,
+      "turret_damage": 4100,
+      "cs_at_10": 70.0,
+      "time_dead_pct": 8.0,
+      "solo_kills": 3,
+      "epic_takedowns": 2
     },
     {
       "match_id": "EUW1_DEMO_007",
@@ -137,7 +197,17 @@
       "damage_per_min": 600.0,
       "game_duration_sec": 1680,
       "game_creation": 1763925000000,
-      "is_remake": false
+      "is_remake": false,
+      "gold_per_min": 348.0,
+      "control_wards": 0,
+      "wards_placed": 8,
+      "wards_killed": 1,
+      "objective_damage": 2900,
+      "turret_damage": 980,
+      "cs_at_10": 62.0,
+      "time_dead_pct": 14.8,
+      "solo_kills": 0,
+      "epic_takedowns": 1
     },
     {
       "match_id": "EUW1_DEMO_008",
@@ -154,8 +224,18 @@
       "damage_dealt": 18300,
       "damage_per_min": 610.0,
       "game_duration_sec": 1800,
-      "game_creation": 1763915000000,
-      "is_remake": false
+      "game_creation": 1763922400000,
+      "is_remake": false,
+      "gold_per_min": 412.0,
+      "control_wards": 1,
+      "wards_placed": 9,
+      "wards_killed": 2,
+      "objective_damage": 8200,
+      "turret_damage": 5400,
+      "cs_at_10": 68.0,
+      "time_dead_pct": 7.1,
+      "solo_kills": 2,
+      "epic_takedowns": 2
     },
     {
       "match_id": "EUW1_DEMO_009",
@@ -173,7 +253,17 @@
       "damage_per_min": 720.0,
       "game_duration_sec": 1860,
       "game_creation": 1763900000000,
-      "is_remake": false
+      "is_remake": false,
+      "gold_per_min": 424.0,
+      "control_wards": 1,
+      "wards_placed": 10,
+      "wards_killed": 2,
+      "objective_damage": 6600,
+      "turret_damage": 3300,
+      "cs_at_10": 71.0,
+      "time_dead_pct": 8.8,
+      "solo_kills": 2,
+      "epic_takedowns": 2
     },
     {
       "match_id": "EUW1_DEMO_010",
@@ -190,8 +280,18 @@
       "damage_dealt": 17700,
       "damage_per_min": 590.0,
       "game_duration_sec": 1800,
-      "game_creation": 1763885000000,
-      "is_remake": false
+      "game_creation": 1763897400000,
+      "is_remake": false,
+      "gold_per_min": 359.0,
+      "control_wards": 0,
+      "wards_placed": 8,
+      "wards_killed": 1,
+      "objective_damage": 3500,
+      "turret_damage": 1450,
+      "cs_at_10": 65.0,
+      "time_dead_pct": 12.9,
+      "solo_kills": 0,
+      "epic_takedowns": 1
     },
     {
       "match_id": "EUW1_DEMO_011",
@@ -209,7 +309,17 @@
       "damage_per_min": 690.0,
       "game_duration_sec": 2100,
       "game_creation": 1763870000000,
-      "is_remake": false
+      "is_remake": false,
+      "gold_per_min": 416.0,
+      "control_wards": 2,
+      "wards_placed": 12,
+      "wards_killed": 3,
+      "objective_damage": 8400,
+      "turret_damage": 3600,
+      "cs_at_10": 70.0,
+      "time_dead_pct": 9.8,
+      "solo_kills": 1,
+      "epic_takedowns": 3
     },
     {
       "match_id": "EUW1_DEMO_012",
@@ -226,8 +336,18 @@
       "damage_dealt": 23460,
       "damage_per_min": 690.0,
       "game_duration_sec": 2040,
-      "game_creation": 1763855000000,
-      "is_remake": false
+      "game_creation": 1763867200000,
+      "is_remake": false,
+      "gold_per_min": 411.0,
+      "control_wards": 1,
+      "wards_placed": 10,
+      "wards_killed": 2,
+      "objective_damage": 7100,
+      "turret_damage": 3100,
+      "cs_at_10": 69.0,
+      "time_dead_pct": 8.9,
+      "solo_kills": 1,
+      "epic_takedowns": 2
     },
     {
       "match_id": "EUW1_DEMO_013",
@@ -245,7 +365,17 @@
       "damage_per_min": 580.0,
       "game_duration_sec": 1680,
       "game_creation": 1763840000000,
-      "is_remake": false
+      "is_remake": false,
+      "gold_per_min": 356.0,
+      "control_wards": 0,
+      "wards_placed": 7,
+      "wards_killed": 1,
+      "objective_damage": 4200,
+      "turret_damage": 2100,
+      "cs_at_10": 64.0,
+      "time_dead_pct": 14.5,
+      "solo_kills": 1,
+      "epic_takedowns": 1
     },
     {
       "match_id": "EUW1_DEMO_014",
@@ -262,8 +392,18 @@
       "damage_dealt": 18900,
       "damage_per_min": 630.0,
       "game_duration_sec": 1800,
-      "game_creation": 1763825000000,
-      "is_remake": false
+      "game_creation": 1763837500000,
+      "is_remake": false,
+      "gold_per_min": 371.0,
+      "control_wards": 1,
+      "wards_placed": 9,
+      "wards_killed": 1,
+      "objective_damage": 4300,
+      "turret_damage": 1800,
+      "cs_at_10": 65.0,
+      "time_dead_pct": 12.1,
+      "solo_kills": 1,
+      "epic_takedowns": 1
     },
     {
       "match_id": "EUW1_DEMO_015",
@@ -281,7 +421,17 @@
       "damage_per_min": 690.0,
       "game_duration_sec": 1800,
       "game_creation": 1763810000000,
-      "is_remake": false
+      "is_remake": false,
+      "gold_per_min": 421.0,
+      "control_wards": 2,
+      "wards_placed": 11,
+      "wards_killed": 2,
+      "objective_damage": 7900,
+      "turret_damage": 3500,
+      "cs_at_10": 71.0,
+      "time_dead_pct": 7.4,
+      "solo_kills": 2,
+      "epic_takedowns": 3
     },
     {
       "match_id": "EUW1_DEMO_016",
@@ -298,8 +448,18 @@
       "damage_dealt": 16520,
       "damage_per_min": 590.0,
       "game_duration_sec": 1680,
-      "game_creation": 1763795000000,
-      "is_remake": false
+      "game_creation": 1763807500000,
+      "is_remake": false,
+      "gold_per_min": 340.0,
+      "control_wards": 0,
+      "wards_placed": 7,
+      "wards_killed": 1,
+      "objective_damage": 2600,
+      "turret_damage": 900,
+      "cs_at_10": 60.0,
+      "time_dead_pct": 16.0,
+      "solo_kills": 0,
+      "epic_takedowns": 0
     },
     {
       "match_id": "EUW1_DEMO_017",
@@ -317,7 +477,17 @@
       "damage_per_min": 710.0,
       "game_duration_sec": 1980,
       "game_creation": 1763780000000,
-      "is_remake": false
+      "is_remake": false,
+      "gold_per_min": 442.0,
+      "control_wards": 1,
+      "wards_placed": 9,
+      "wards_killed": 2,
+      "objective_damage": 11200,
+      "turret_damage": 6200,
+      "cs_at_10": 72.0,
+      "time_dead_pct": 10.0,
+      "solo_kills": 1,
+      "epic_takedowns": 3
     },
     {
       "match_id": "EUW1_DEMO_018",
@@ -334,8 +504,18 @@
       "damage_dealt": 20460,
       "damage_per_min": 660.0,
       "game_duration_sec": 1860,
-      "game_creation": 1763765000000,
-      "is_remake": false
+      "game_creation": 1763777400000,
+      "is_remake": false,
+      "gold_per_min": 409.0,
+      "control_wards": 1,
+      "wards_placed": 10,
+      "wards_killed": 2,
+      "objective_damage": 6800,
+      "turret_damage": 2900,
+      "cs_at_10": 68.0,
+      "time_dead_pct": 8.5,
+      "solo_kills": 2,
+      "epic_takedowns": 2
     },
     {
       "match_id": "EUW1_DEMO_019",
@@ -353,7 +533,17 @@
       "damage_per_min": 600.0,
       "game_duration_sec": 1860,
       "game_creation": 1763750000000,
-      "is_remake": false
+      "is_remake": false,
+      "gold_per_min": 368.0,
+      "control_wards": 0,
+      "wards_placed": 8,
+      "wards_killed": 1,
+      "objective_damage": 4800,
+      "turret_damage": 2400,
+      "cs_at_10": 66.0,
+      "time_dead_pct": 14.0,
+      "solo_kills": 1,
+      "epic_takedowns": 1
     },
     {
       "match_id": "EUW1_DEMO_020",
@@ -370,8 +560,18 @@
       "damage_dealt": 20800,
       "damage_per_min": 650.0,
       "game_duration_sec": 1920,
-      "game_creation": 1763735000000,
-      "is_remake": false
+      "game_creation": 1763747400000,
+      "is_remake": false,
+      "gold_per_min": 376.0,
+      "control_wards": 0,
+      "wards_placed": 8,
+      "wards_killed": 1,
+      "objective_damage": 3900,
+      "turret_damage": 1700,
+      "cs_at_10": 65.0,
+      "time_dead_pct": 15.4,
+      "solo_kills": 1,
+      "epic_takedowns": 1
     }
   ]
 }

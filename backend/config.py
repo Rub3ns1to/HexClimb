@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -43,8 +44,9 @@ class Settings(BaseSettings):
     )
 
     riot_api_key: str = ""
+    coach_mode: Literal["expert", "openrouter"] = "expert"
     openrouter_api_key: str = ""
-    openrouter_model: str = "google/gemini-2.0-flash-001"
+    openrouter_model: str = "openrouter/free"
     app_host: str = "0.0.0.0"
     app_port: int = 8001
     sqlite_db_path: str = "data/cache/lol_cache.db"

@@ -66,6 +66,17 @@ class MatchSummary(BaseModel):
     game_duration_sec: int = Field(..., ge=0)
     game_creation: int = 0
     is_remake: bool = False
+    # Extended map/objective telemetry (retrocompatible defaults)
+    gold_per_min: float = Field(default=0.0, ge=0.0)
+    control_wards: int = Field(default=0, ge=0)
+    wards_placed: int = Field(default=0, ge=0)
+    wards_killed: int = Field(default=0, ge=0)
+    objective_damage: int = Field(default=0, ge=0)
+    turret_damage: int = Field(default=0, ge=0)
+    cs_at_10: float = Field(default=0.0, ge=0.0)
+    time_dead_pct: float = Field(default=0.0, ge=0.0, le=100.0)
+    solo_kills: int = Field(default=0, ge=0)
+    epic_takedowns: int = Field(default=0, ge=0)
 
 
 class ChampionStat(BaseModel):
@@ -114,6 +125,13 @@ class PlayerMetrics(BaseModel):
     kill_participation: float
     damage_per_min: float
     avg_kda: float
+    gold_per_min: float = 0.0
+    control_wards_per_game: float = 0.0
+    objective_damage_per_game: float = 0.0
+    turret_damage_per_game: float = 0.0
+    cs_at_10: float = 0.0
+    time_dead_pct: float = 0.0
+    epic_takedowns_per_game: float = 0.0
 
 
 class MetricComparison(BaseModel):
@@ -220,10 +238,61 @@ class CoachChampionTip(BaseModel):
     tip: str
 
 
-class CoachPlan(BaseModel):
-    """Prescriptive coaching report produced by OpenRouter or deterministic fallback."""
+class MLMetricImpact(BaseModel):
+    """Counterfactual ML impact estimating winrate gain if a gap reaches target benchmark."""
 
-    source: Literal["openrouter", "fallback"]
+    metric_key: str
+    label: str
+    estimated_wr_gain_pct: float
+    current_value: float
+    target_value: float
+
+
+class MLModelCard(BaseModel):
+    """Metadata and validation scores for the trained scikit-learn artifacts."""
+
+    source: str
+    samples_trained: int
+    real_matches_count: int
+    win_model_auc: float
+    win_model_accuracy: float
+    elo_model_mae_lp: float
+    elo_model_r2: float
+    patch: str
+    trained_at: str
+
+
+class TiltAnalysis(BaseModel):
+    """Session-grouping and post-loss behavior analysis."""
+
+    sessions_detected: int
+    avg_games_per_session: float
+    winrate_after_win_pct: float | None = None
+    winrate_after_loss_pct: float | None = None
+    longest_loss_streak: int
+    tilt_risk: Literal["bajo", "moderado", "alto"]
+    recommendation: str
+
+
+class MLInsights(BaseModel):
+    """Explainable ML predictions, counterfactuals, and tilt telemetry."""
+
+    equivalent_tier: Tier
+    equivalent_division: str | None = None
+    equivalent_rank_display: str
+    equivalent_lp: int
+    lp_delta_vs_current: int
+    predicted_winrate_pct: float
+    combined_wr_gain_pct: float
+    metric_impacts: list[MLMetricImpact]
+    tilt_analysis: TiltAnalysis
+    model_card: MLModelCard
+
+
+class CoachPlan(BaseModel):
+    """Prescriptive coaching report produced by Expert System+ML, OpenRouter, or fallback."""
+
+    source: Literal["expert_ml", "openrouter", "fallback"]
     model_used: str
     headline: str
     summary: str
@@ -252,6 +321,7 @@ class AnalysisResponse(BaseModel):
     radar_comparisons: list[MetricComparison]
     priority_gaps: list[MetricComparison]
     montecarlo: MonteCarloComparison
+    ml_insights: MLInsights | None = None
     coach_plan: CoachPlan
 
 
@@ -260,6 +330,8 @@ class HealthResponse(BaseModel):
 
     status: str
     app_port: int
+    coach_mode: str
+    ml_model_ready: bool
     riot_api_configured: bool
     openrouter_configured: bool
     openrouter_model: str

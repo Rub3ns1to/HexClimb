@@ -1,0 +1,3112 @@
+{
+  "patch": "16.23.1",
+  "count": 173,
+  "champions": {
+    "aatrox": {
+      "id": "Aatrox",
+      "display_name": "Aatrox",
+      "title": "la Espada de los Oscuros",
+      "tags": [
+        "Fighter"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 8,
+        "defense": 4,
+        "magic": 3,
+        "difficulty": 4
+      }
+    },
+    "ahri": {
+      "id": "Ahri",
+      "display_name": "Ahri",
+      "title": "La Mujer Zorro de nueve Colas",
+      "tags": [
+        "Mage",
+        "Assassin"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 3,
+        "defense": 4,
+        "magic": 8,
+        "difficulty": 5
+      }
+    },
+    "akali": {
+      "id": "Akali",
+      "display_name": "Akali",
+      "title": "la Asesina Sigilosa",
+      "tags": [
+        "Assassin"
+      ],
+      "primary_archetype": "Assassin",
+      "info": {
+        "attack": 5,
+        "defense": 3,
+        "magic": 8,
+        "difficulty": 7
+      }
+    },
+    "akshan": {
+      "id": "Akshan",
+      "display_name": "Akshan",
+      "title": "el Centinela Rebelde",
+      "tags": [
+        "Marksman",
+        "Assassin"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 0,
+        "defense": 0,
+        "magic": 0,
+        "difficulty": 0
+      }
+    },
+    "alistar": {
+      "id": "Alistar",
+      "display_name": "Alistar",
+      "title": "El Minotauro",
+      "tags": [
+        "Tank",
+        "Support"
+      ],
+      "primary_archetype": "Tank",
+      "info": {
+        "attack": 6,
+        "defense": 9,
+        "magic": 5,
+        "difficulty": 7
+      }
+    },
+    "ambessa": {
+      "id": "Ambessa",
+      "display_name": "Ambessa",
+      "title": "La Matriarca de la Guerra",
+      "tags": [
+        "Fighter",
+        "Assassin"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 9,
+        "defense": 2,
+        "magic": 0,
+        "difficulty": 10
+      }
+    },
+    "amumu": {
+      "id": "Amumu",
+      "display_name": "Amumu",
+      "title": "La Momia Triste",
+      "tags": [
+        "Tank",
+        "Support"
+      ],
+      "primary_archetype": "Tank",
+      "info": {
+        "attack": 2,
+        "defense": 6,
+        "magic": 8,
+        "difficulty": 3
+      }
+    },
+    "anivia": {
+      "id": "Anivia",
+      "display_name": "Anivia",
+      "title": "La Criofénix",
+      "tags": [
+        "Mage"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 1,
+        "defense": 4,
+        "magic": 10,
+        "difficulty": 10
+      }
+    },
+    "annie": {
+      "id": "Annie",
+      "display_name": "Annie",
+      "title": "La Hija de la Oscuridad",
+      "tags": [
+        "Mage",
+        "Support"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 2,
+        "defense": 3,
+        "magic": 10,
+        "difficulty": 6
+      }
+    },
+    "aphelios": {
+      "id": "Aphelios",
+      "display_name": "Aphelios",
+      "title": "el Arma de los Fieles",
+      "tags": [
+        "Marksman"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 6,
+        "defense": 2,
+        "magic": 1,
+        "difficulty": 10
+      }
+    },
+    "ashe": {
+      "id": "Ashe",
+      "display_name": "Ashe",
+      "title": "La Arquera de Hielo",
+      "tags": [
+        "Marksman",
+        "Support"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 7,
+        "defense": 3,
+        "magic": 2,
+        "difficulty": 4
+      }
+    },
+    "aurelionsol": {
+      "id": "AurelionSol",
+      "display_name": "Aurelion Sol",
+      "title": "El Forjador de Estrellas",
+      "tags": [
+        "Mage"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 2,
+        "defense": 3,
+        "magic": 8,
+        "difficulty": 7
+      }
+    },
+    "aurelion sol": {
+      "id": "AurelionSol",
+      "display_name": "Aurelion Sol",
+      "title": "El Forjador de Estrellas",
+      "tags": [
+        "Mage"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 2,
+        "defense": 3,
+        "magic": 8,
+        "difficulty": 7
+      }
+    },
+    "aurora": {
+      "id": "Aurora",
+      "display_name": "Aurora",
+      "title": "la Bruja entre Mundos",
+      "tags": [
+        "Mage",
+        "Assassin"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 3,
+        "defense": 4,
+        "magic": 8,
+        "difficulty": 5
+      }
+    },
+    "azir": {
+      "id": "Azir",
+      "display_name": "Azir",
+      "title": "El Emperador de las Arenas",
+      "tags": [
+        "Mage",
+        "Marksman"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 6,
+        "defense": 3,
+        "magic": 8,
+        "difficulty": 9
+      }
+    },
+    "bard": {
+      "id": "Bard",
+      "display_name": "Bardo",
+      "title": "El Guardián Errante",
+      "tags": [
+        "Support",
+        "Mage"
+      ],
+      "primary_archetype": "Support",
+      "info": {
+        "attack": 4,
+        "defense": 4,
+        "magic": 5,
+        "difficulty": 9
+      }
+    },
+    "bardo": {
+      "id": "Bard",
+      "display_name": "Bardo",
+      "title": "El Guardián Errante",
+      "tags": [
+        "Support",
+        "Mage"
+      ],
+      "primary_archetype": "Support",
+      "info": {
+        "attack": 4,
+        "defense": 4,
+        "magic": 5,
+        "difficulty": 9
+      }
+    },
+    "belveth": {
+      "id": "Belveth",
+      "display_name": "Bel'Veth",
+      "title": "la Emperatriz del Vacío",
+      "tags": [
+        "Fighter"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 4,
+        "defense": 2,
+        "magic": 7,
+        "difficulty": 10
+      }
+    },
+    "bel'veth": {
+      "id": "Belveth",
+      "display_name": "Bel'Veth",
+      "title": "la Emperatriz del Vacío",
+      "tags": [
+        "Fighter"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 4,
+        "defense": 2,
+        "magic": 7,
+        "difficulty": 10
+      }
+    },
+    "blitzcrank": {
+      "id": "Blitzcrank",
+      "display_name": "Blitzcrank",
+      "title": "El Gran Gólem de Vapor",
+      "tags": [
+        "Tank",
+        "Support"
+      ],
+      "primary_archetype": "Tank",
+      "info": {
+        "attack": 4,
+        "defense": 8,
+        "magic": 5,
+        "difficulty": 4
+      }
+    },
+    "brand": {
+      "id": "Brand",
+      "display_name": "Brand",
+      "title": "La Venganza Ardiente",
+      "tags": [
+        "Mage",
+        "Support"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 2,
+        "defense": 2,
+        "magic": 9,
+        "difficulty": 4
+      }
+    },
+    "braum": {
+      "id": "Braum",
+      "display_name": "Braum",
+      "title": "El Corazón de Freljord",
+      "tags": [
+        "Tank",
+        "Support"
+      ],
+      "primary_archetype": "Tank",
+      "info": {
+        "attack": 3,
+        "defense": 9,
+        "magic": 4,
+        "difficulty": 3
+      }
+    },
+    "briar": {
+      "id": "Briar",
+      "display_name": "Briar",
+      "title": "la Gula Confinada",
+      "tags": [
+        "Fighter",
+        "Assassin"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 9,
+        "defense": 5,
+        "magic": 3,
+        "difficulty": 3
+      }
+    },
+    "caitlyn": {
+      "id": "Caitlyn",
+      "display_name": "Caitlyn",
+      "title": "La Sheriff de Piltover",
+      "tags": [
+        "Marksman"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 8,
+        "defense": 2,
+        "magic": 2,
+        "difficulty": 6
+      }
+    },
+    "camille": {
+      "id": "Camille",
+      "display_name": "Camille",
+      "title": "la Sombra de Acero",
+      "tags": [
+        "Fighter",
+        "Assassin"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 8,
+        "defense": 6,
+        "magic": 3,
+        "difficulty": 4
+      }
+    },
+    "cassiopeia": {
+      "id": "Cassiopeia",
+      "display_name": "Cassiopeia",
+      "title": "El Abrazo de la Serpiente",
+      "tags": [
+        "Mage"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 2,
+        "defense": 3,
+        "magic": 9,
+        "difficulty": 10
+      }
+    },
+    "chogath": {
+      "id": "Chogath",
+      "display_name": "Cho'Gath",
+      "title": "El Terror del Vacío",
+      "tags": [
+        "Tank",
+        "Mage"
+      ],
+      "primary_archetype": "Tank",
+      "info": {
+        "attack": 3,
+        "defense": 7,
+        "magic": 7,
+        "difficulty": 5
+      }
+    },
+    "cho'gath": {
+      "id": "Chogath",
+      "display_name": "Cho'Gath",
+      "title": "El Terror del Vacío",
+      "tags": [
+        "Tank",
+        "Mage"
+      ],
+      "primary_archetype": "Tank",
+      "info": {
+        "attack": 3,
+        "defense": 7,
+        "magic": 7,
+        "difficulty": 5
+      }
+    },
+    "corki": {
+      "id": "Corki",
+      "display_name": "Corki",
+      "title": "El Bombardero Osado",
+      "tags": [
+        "Marksman",
+        "Mage"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 8,
+        "defense": 3,
+        "magic": 6,
+        "difficulty": 6
+      }
+    },
+    "darius": {
+      "id": "Darius",
+      "display_name": "Darius",
+      "title": "La Mano de Noxus",
+      "tags": [
+        "Fighter",
+        "Tank"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 9,
+        "defense": 5,
+        "magic": 1,
+        "difficulty": 2
+      }
+    },
+    "diana": {
+      "id": "Diana",
+      "display_name": "Diana",
+      "title": "El Desdén de la Luna",
+      "tags": [
+        "Fighter",
+        "Assassin"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 7,
+        "defense": 6,
+        "magic": 8,
+        "difficulty": 4
+      }
+    },
+    "draven": {
+      "id": "Draven",
+      "display_name": "Draven",
+      "title": "El Ejecutor Glorioso",
+      "tags": [
+        "Marksman"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 9,
+        "defense": 3,
+        "magic": 1,
+        "difficulty": 8
+      }
+    },
+    "drmundo": {
+      "id": "DrMundo",
+      "display_name": "Dr. Mundo",
+      "title": "El Loco de Zaun",
+      "tags": [
+        "Tank",
+        "Fighter"
+      ],
+      "primary_archetype": "Tank",
+      "info": {
+        "attack": 5,
+        "defense": 7,
+        "magic": 6,
+        "difficulty": 5
+      }
+    },
+    "dr. mundo": {
+      "id": "DrMundo",
+      "display_name": "Dr. Mundo",
+      "title": "El Loco de Zaun",
+      "tags": [
+        "Tank",
+        "Fighter"
+      ],
+      "primary_archetype": "Tank",
+      "info": {
+        "attack": 5,
+        "defense": 7,
+        "magic": 6,
+        "difficulty": 5
+      }
+    },
+    "ekko": {
+      "id": "Ekko",
+      "display_name": "Ekko",
+      "title": "El Chico que Quebró el Tiempo",
+      "tags": [
+        "Assassin",
+        "Mage"
+      ],
+      "primary_archetype": "Assassin",
+      "info": {
+        "attack": 5,
+        "defense": 3,
+        "magic": 7,
+        "difficulty": 8
+      }
+    },
+    "elise": {
+      "id": "Elise",
+      "display_name": "Elise",
+      "title": "La Reina de las Arañas",
+      "tags": [
+        "Assassin",
+        "Mage"
+      ],
+      "primary_archetype": "Assassin",
+      "info": {
+        "attack": 6,
+        "defense": 5,
+        "magic": 7,
+        "difficulty": 9
+      }
+    },
+    "evelynn": {
+      "id": "Evelynn",
+      "display_name": "Evelynn",
+      "title": "El Abrazo Agónico",
+      "tags": [
+        "Assassin",
+        "Mage"
+      ],
+      "primary_archetype": "Assassin",
+      "info": {
+        "attack": 4,
+        "defense": 2,
+        "magic": 7,
+        "difficulty": 10
+      }
+    },
+    "ezreal": {
+      "id": "Ezreal",
+      "display_name": "Ezreal",
+      "title": "El Explorador Pródigo",
+      "tags": [
+        "Marksman",
+        "Mage"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 7,
+        "defense": 2,
+        "magic": 6,
+        "difficulty": 7
+      }
+    },
+    "fiddlesticks": {
+      "id": "Fiddlesticks",
+      "display_name": "Fiddlesticks",
+      "title": "el Terror Ancestral",
+      "tags": [
+        "Mage",
+        "Support"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 2,
+        "defense": 3,
+        "magic": 9,
+        "difficulty": 9
+      }
+    },
+    "fiora": {
+      "id": "Fiora",
+      "display_name": "Fiora",
+      "title": "La Estocada Excelsa",
+      "tags": [
+        "Fighter",
+        "Assassin"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 10,
+        "defense": 4,
+        "magic": 2,
+        "difficulty": 3
+      }
+    },
+    "fizz": {
+      "id": "Fizz",
+      "display_name": "Fizz",
+      "title": "El Gamberro de las Mareas",
+      "tags": [
+        "Assassin",
+        "Fighter"
+      ],
+      "primary_archetype": "Assassin",
+      "info": {
+        "attack": 6,
+        "defense": 4,
+        "magic": 7,
+        "difficulty": 6
+      }
+    },
+    "galio": {
+      "id": "Galio",
+      "display_name": "Galio",
+      "title": "el Coloso",
+      "tags": [
+        "Tank",
+        "Mage"
+      ],
+      "primary_archetype": "Tank",
+      "info": {
+        "attack": 1,
+        "defense": 10,
+        "magic": 6,
+        "difficulty": 5
+      }
+    },
+    "gangplank": {
+      "id": "Gangplank",
+      "display_name": "Gangplank",
+      "title": "El Azote de los Mares",
+      "tags": [
+        "Fighter"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 7,
+        "defense": 6,
+        "magic": 4,
+        "difficulty": 9
+      }
+    },
+    "garen": {
+      "id": "Garen",
+      "display_name": "Garen",
+      "title": "El Poder de Demacia",
+      "tags": [
+        "Fighter",
+        "Tank"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 7,
+        "defense": 7,
+        "magic": 1,
+        "difficulty": 5
+      }
+    },
+    "gnar": {
+      "id": "Gnar",
+      "display_name": "Gnar",
+      "title": "El Eslabón Perdido",
+      "tags": [
+        "Fighter",
+        "Tank"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 6,
+        "defense": 5,
+        "magic": 5,
+        "difficulty": 8
+      }
+    },
+    "gragas": {
+      "id": "Gragas",
+      "display_name": "Gragas",
+      "title": "El Camorrista",
+      "tags": [
+        "Fighter",
+        "Mage"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 4,
+        "defense": 7,
+        "magic": 6,
+        "difficulty": 5
+      }
+    },
+    "graves": {
+      "id": "Graves",
+      "display_name": "Graves",
+      "title": "El Forajido",
+      "tags": [
+        "Marksman"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 8,
+        "defense": 5,
+        "magic": 3,
+        "difficulty": 3
+      }
+    },
+    "gwen": {
+      "id": "Gwen",
+      "display_name": "Gwen",
+      "title": "La Costurera Consagrada",
+      "tags": [
+        "Fighter"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 7,
+        "defense": 4,
+        "magic": 5,
+        "difficulty": 5
+      }
+    },
+    "hecarim": {
+      "id": "Hecarim",
+      "display_name": "Hecarim",
+      "title": "La Sombra de la Guerra",
+      "tags": [
+        "Fighter",
+        "Tank"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 8,
+        "defense": 6,
+        "magic": 4,
+        "difficulty": 6
+      }
+    },
+    "heimerdinger": {
+      "id": "Heimerdinger",
+      "display_name": "Heimerdinger",
+      "title": "El Inventor Venerado",
+      "tags": [
+        "Mage",
+        "Support"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 2,
+        "defense": 6,
+        "magic": 8,
+        "difficulty": 8
+      }
+    },
+    "hwei": {
+      "id": "Hwei",
+      "display_name": "Hwei",
+      "title": "el Visionario",
+      "tags": [
+        "Mage",
+        "Support"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 7,
+        "defense": 1,
+        "magic": 8,
+        "difficulty": 9
+      }
+    },
+    "illaoi": {
+      "id": "Illaoi",
+      "display_name": "Illaoi",
+      "title": "La Sacerdotisa del Kraken",
+      "tags": [
+        "Fighter",
+        "Tank"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 8,
+        "defense": 6,
+        "magic": 3,
+        "difficulty": 4
+      }
+    },
+    "irelia": {
+      "id": "Irelia",
+      "display_name": "Irelia",
+      "title": "la Danza de las Cuchillas",
+      "tags": [
+        "Fighter",
+        "Assassin"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 7,
+        "defense": 4,
+        "magic": 5,
+        "difficulty": 5
+      }
+    },
+    "ivern": {
+      "id": "Ivern",
+      "display_name": "Ivern",
+      "title": "El Padre Arborescente",
+      "tags": [
+        "Support",
+        "Mage"
+      ],
+      "primary_archetype": "Support",
+      "info": {
+        "attack": 3,
+        "defense": 5,
+        "magic": 7,
+        "difficulty": 7
+      }
+    },
+    "janna": {
+      "id": "Janna",
+      "display_name": "Janna",
+      "title": "La Furia de la Tormenta",
+      "tags": [
+        "Support",
+        "Mage"
+      ],
+      "primary_archetype": "Support",
+      "info": {
+        "attack": 3,
+        "defense": 5,
+        "magic": 7,
+        "difficulty": 7
+      }
+    },
+    "jarvaniv": {
+      "id": "JarvanIV",
+      "display_name": "Jarvan IV",
+      "title": "El Ejemplo de Demacia",
+      "tags": [
+        "Fighter",
+        "Tank"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 6,
+        "defense": 8,
+        "magic": 3,
+        "difficulty": 5
+      }
+    },
+    "jarvan iv": {
+      "id": "JarvanIV",
+      "display_name": "Jarvan IV",
+      "title": "El Ejemplo de Demacia",
+      "tags": [
+        "Fighter",
+        "Tank"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 6,
+        "defense": 8,
+        "magic": 3,
+        "difficulty": 5
+      }
+    },
+    "jax": {
+      "id": "Jax",
+      "display_name": "Jax",
+      "title": "El Maestro de Armas",
+      "tags": [
+        "Fighter"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 7,
+        "defense": 5,
+        "magic": 7,
+        "difficulty": 5
+      }
+    },
+    "jayce": {
+      "id": "Jayce",
+      "display_name": "Jayce",
+      "title": "El Defensor del Mañana",
+      "tags": [
+        "Fighter",
+        "Marksman"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 8,
+        "defense": 4,
+        "magic": 3,
+        "difficulty": 7
+      }
+    },
+    "jhin": {
+      "id": "Jhin",
+      "display_name": "Jhin",
+      "title": "El Virtuoso",
+      "tags": [
+        "Marksman",
+        "Mage"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 10,
+        "defense": 2,
+        "magic": 6,
+        "difficulty": 6
+      }
+    },
+    "jinx": {
+      "id": "Jinx",
+      "display_name": "Jinx",
+      "title": "La Bala Perdida",
+      "tags": [
+        "Marksman"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 9,
+        "defense": 2,
+        "magic": 4,
+        "difficulty": 6
+      }
+    },
+    "kaisa": {
+      "id": "Kaisa",
+      "display_name": "Kai'Sa",
+      "title": "La Hija del Vacío",
+      "tags": [
+        "Marksman",
+        "Mage"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 8,
+        "defense": 5,
+        "magic": 3,
+        "difficulty": 6
+      }
+    },
+    "kai'sa": {
+      "id": "Kaisa",
+      "display_name": "Kai'Sa",
+      "title": "La Hija del Vacío",
+      "tags": [
+        "Marksman",
+        "Mage"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 8,
+        "defense": 5,
+        "magic": 3,
+        "difficulty": 6
+      }
+    },
+    "kalista": {
+      "id": "Kalista",
+      "display_name": "Kalista",
+      "title": "El Espíritu de la Venganza",
+      "tags": [
+        "Marksman"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 8,
+        "defense": 2,
+        "magic": 4,
+        "difficulty": 7
+      }
+    },
+    "karma": {
+      "id": "Karma",
+      "display_name": "Karma",
+      "title": "La Iluminada",
+      "tags": [
+        "Mage",
+        "Support"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 1,
+        "defense": 7,
+        "magic": 8,
+        "difficulty": 5
+      }
+    },
+    "karthus": {
+      "id": "Karthus",
+      "display_name": "Karthus",
+      "title": "La Voz de la Muerte",
+      "tags": [
+        "Mage"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 2,
+        "defense": 2,
+        "magic": 10,
+        "difficulty": 7
+      }
+    },
+    "kassadin": {
+      "id": "Kassadin",
+      "display_name": "Kassadin",
+      "title": "El Caminante del Vacío",
+      "tags": [
+        "Assassin",
+        "Mage"
+      ],
+      "primary_archetype": "Assassin",
+      "info": {
+        "attack": 3,
+        "defense": 5,
+        "magic": 8,
+        "difficulty": 8
+      }
+    },
+    "katarina": {
+      "id": "Katarina",
+      "display_name": "Katarina",
+      "title": "La Cuchilla Siniestra",
+      "tags": [
+        "Assassin",
+        "Mage"
+      ],
+      "primary_archetype": "Assassin",
+      "info": {
+        "attack": 4,
+        "defense": 3,
+        "magic": 9,
+        "difficulty": 8
+      }
+    },
+    "kayle": {
+      "id": "Kayle",
+      "display_name": "Kayle",
+      "title": "la Justa",
+      "tags": [
+        "Marksman",
+        "Mage"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 6,
+        "defense": 6,
+        "magic": 7,
+        "difficulty": 7
+      }
+    },
+    "kayn": {
+      "id": "Kayn",
+      "display_name": "Kayn",
+      "title": "la Guadaña de las Sombras",
+      "tags": [
+        "Fighter",
+        "Assassin"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 10,
+        "defense": 6,
+        "magic": 1,
+        "difficulty": 8
+      }
+    },
+    "kennen": {
+      "id": "Kennen",
+      "display_name": "Kennen",
+      "title": "El Corazón de la Tempestad",
+      "tags": [
+        "Mage"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 6,
+        "defense": 4,
+        "magic": 7,
+        "difficulty": 4
+      }
+    },
+    "khazix": {
+      "id": "Khazix",
+      "display_name": "Kha'Zix",
+      "title": "El Saqueador del Vacío",
+      "tags": [
+        "Assassin"
+      ],
+      "primary_archetype": "Assassin",
+      "info": {
+        "attack": 9,
+        "defense": 4,
+        "magic": 3,
+        "difficulty": 6
+      }
+    },
+    "kha'zix": {
+      "id": "Khazix",
+      "display_name": "Kha'Zix",
+      "title": "El Saqueador del Vacío",
+      "tags": [
+        "Assassin"
+      ],
+      "primary_archetype": "Assassin",
+      "info": {
+        "attack": 9,
+        "defense": 4,
+        "magic": 3,
+        "difficulty": 6
+      }
+    },
+    "kindred": {
+      "id": "Kindred",
+      "display_name": "Kindred",
+      "title": "Los Cazadores Eternos",
+      "tags": [
+        "Marksman"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 8,
+        "defense": 2,
+        "magic": 2,
+        "difficulty": 4
+      }
+    },
+    "kled": {
+      "id": "Kled",
+      "display_name": "Kled",
+      "title": "El Jinete Cascarrabias",
+      "tags": [
+        "Fighter"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 8,
+        "defense": 2,
+        "magic": 2,
+        "difficulty": 7
+      }
+    },
+    "kogmaw": {
+      "id": "KogMaw",
+      "display_name": "Kog'Maw",
+      "title": "La Boca del Abismo",
+      "tags": [
+        "Marksman",
+        "Mage"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 8,
+        "defense": 2,
+        "magic": 5,
+        "difficulty": 6
+      }
+    },
+    "kog'maw": {
+      "id": "KogMaw",
+      "display_name": "Kog'Maw",
+      "title": "La Boca del Abismo",
+      "tags": [
+        "Marksman",
+        "Mage"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 8,
+        "defense": 2,
+        "magic": 5,
+        "difficulty": 6
+      }
+    },
+    "ksante": {
+      "id": "KSante",
+      "display_name": "K'Sante",
+      "title": "el Orgullo de Nazumah",
+      "tags": [
+        "Tank",
+        "Fighter"
+      ],
+      "primary_archetype": "Tank",
+      "info": {
+        "attack": 8,
+        "defense": 8,
+        "magic": 7,
+        "difficulty": 9
+      }
+    },
+    "k'sante": {
+      "id": "KSante",
+      "display_name": "K'Sante",
+      "title": "el Orgullo de Nazumah",
+      "tags": [
+        "Tank",
+        "Fighter"
+      ],
+      "primary_archetype": "Tank",
+      "info": {
+        "attack": 8,
+        "defense": 8,
+        "magic": 7,
+        "difficulty": 9
+      }
+    },
+    "leblanc": {
+      "id": "Leblanc",
+      "display_name": "LeBlanc",
+      "title": "La Embaucadora",
+      "tags": [
+        "Assassin",
+        "Mage"
+      ],
+      "primary_archetype": "Assassin",
+      "info": {
+        "attack": 1,
+        "defense": 4,
+        "magic": 10,
+        "difficulty": 9
+      }
+    },
+    "leesin": {
+      "id": "LeeSin",
+      "display_name": "Lee Sin",
+      "title": "El Monje Ciego",
+      "tags": [
+        "Fighter",
+        "Assassin"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 8,
+        "defense": 5,
+        "magic": 3,
+        "difficulty": 6
+      }
+    },
+    "lee sin": {
+      "id": "LeeSin",
+      "display_name": "Lee Sin",
+      "title": "El Monje Ciego",
+      "tags": [
+        "Fighter",
+        "Assassin"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 8,
+        "defense": 5,
+        "magic": 3,
+        "difficulty": 6
+      }
+    },
+    "leona": {
+      "id": "Leona",
+      "display_name": "Leona",
+      "title": "El Amanecer Radiante",
+      "tags": [
+        "Tank",
+        "Support"
+      ],
+      "primary_archetype": "Tank",
+      "info": {
+        "attack": 4,
+        "defense": 8,
+        "magic": 3,
+        "difficulty": 4
+      }
+    },
+    "lillia": {
+      "id": "Lillia",
+      "display_name": "Lillia",
+      "title": "el Tímido Florecer",
+      "tags": [
+        "Fighter",
+        "Mage"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 0,
+        "defense": 2,
+        "magic": 10,
+        "difficulty": 8
+      }
+    },
+    "lissandra": {
+      "id": "Lissandra",
+      "display_name": "Lissandra",
+      "title": "La Bruja de Hielo",
+      "tags": [
+        "Mage"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 2,
+        "defense": 5,
+        "magic": 8,
+        "difficulty": 6
+      }
+    },
+    "locke": {
+      "id": "Locke",
+      "display_name": "Locke",
+      "title": "el Exorcista Ceniciento",
+      "tags": [
+        "Assassin",
+        "Mage"
+      ],
+      "primary_archetype": "Assassin",
+      "info": {
+        "attack": 6,
+        "defense": 4,
+        "magic": 2,
+        "difficulty": 5
+      }
+    },
+    "lucian": {
+      "id": "Lucian",
+      "display_name": "Lucian",
+      "title": "El Destello Purificador",
+      "tags": [
+        "Marksman",
+        "Assassin"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 8,
+        "defense": 5,
+        "magic": 3,
+        "difficulty": 6
+      }
+    },
+    "lulu": {
+      "id": "Lulu",
+      "display_name": "Lulu",
+      "title": "El Hada Hechicera",
+      "tags": [
+        "Support",
+        "Mage"
+      ],
+      "primary_archetype": "Support",
+      "info": {
+        "attack": 4,
+        "defense": 5,
+        "magic": 7,
+        "difficulty": 5
+      }
+    },
+    "lux": {
+      "id": "Lux",
+      "display_name": "Lux",
+      "title": "La Dama Luminosa",
+      "tags": [
+        "Mage",
+        "Support"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 2,
+        "defense": 4,
+        "magic": 9,
+        "difficulty": 5
+      }
+    },
+    "malphite": {
+      "id": "Malphite",
+      "display_name": "Malphite",
+      "title": "El Fragmento del Monolito",
+      "tags": [
+        "Tank",
+        "Mage"
+      ],
+      "primary_archetype": "Tank",
+      "info": {
+        "attack": 5,
+        "defense": 9,
+        "magic": 7,
+        "difficulty": 2
+      }
+    },
+    "malzahar": {
+      "id": "Malzahar",
+      "display_name": "Malzahar",
+      "title": "El Profeta del Vacío",
+      "tags": [
+        "Mage"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 2,
+        "defense": 2,
+        "magic": 9,
+        "difficulty": 6
+      }
+    },
+    "maokai": {
+      "id": "Maokai",
+      "display_name": "Maokai",
+      "title": "El Treant Retorcido",
+      "tags": [
+        "Tank",
+        "Support"
+      ],
+      "primary_archetype": "Tank",
+      "info": {
+        "attack": 3,
+        "defense": 8,
+        "magic": 6,
+        "difficulty": 3
+      }
+    },
+    "masteryi": {
+      "id": "MasterYi",
+      "display_name": "Maestro Yi",
+      "title": "El Espadachín Wuju",
+      "tags": [
+        "Fighter",
+        "Assassin"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 10,
+        "defense": 4,
+        "magic": 2,
+        "difficulty": 4
+      }
+    },
+    "maestroyi": {
+      "id": "MasterYi",
+      "display_name": "Maestro Yi",
+      "title": "El Espadachín Wuju",
+      "tags": [
+        "Fighter",
+        "Assassin"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 10,
+        "defense": 4,
+        "magic": 2,
+        "difficulty": 4
+      }
+    },
+    "maestro yi": {
+      "id": "MasterYi",
+      "display_name": "Maestro Yi",
+      "title": "El Espadachín Wuju",
+      "tags": [
+        "Fighter",
+        "Assassin"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 10,
+        "defense": 4,
+        "magic": 2,
+        "difficulty": 4
+      }
+    },
+    "mel": {
+      "id": "Mel",
+      "display_name": "Mel",
+      "title": "el Reflejo del Alma",
+      "tags": [
+        "Mage",
+        "Support"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 2,
+        "defense": 4,
+        "magic": 9,
+        "difficulty": 5
+      }
+    },
+    "milio": {
+      "id": "Milio",
+      "display_name": "Milio",
+      "title": "la Llama Serena",
+      "tags": [
+        "Support",
+        "Mage"
+      ],
+      "primary_archetype": "Support",
+      "info": {
+        "attack": 2,
+        "defense": 4,
+        "magic": 8,
+        "difficulty": 5
+      }
+    },
+    "missfortune": {
+      "id": "MissFortune",
+      "display_name": "Miss Fortune",
+      "title": "La Cazarrecompensas",
+      "tags": [
+        "Marksman",
+        "Mage"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 8,
+        "defense": 2,
+        "magic": 5,
+        "difficulty": 1
+      }
+    },
+    "miss fortune": {
+      "id": "MissFortune",
+      "display_name": "Miss Fortune",
+      "title": "La Cazarrecompensas",
+      "tags": [
+        "Marksman",
+        "Mage"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 8,
+        "defense": 2,
+        "magic": 5,
+        "difficulty": 1
+      }
+    },
+    "monkeyking": {
+      "id": "MonkeyKing",
+      "display_name": "Wukong",
+      "title": "El Rey Mono",
+      "tags": [
+        "Fighter",
+        "Tank"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 8,
+        "defense": 5,
+        "magic": 2,
+        "difficulty": 3
+      }
+    },
+    "wukong": {
+      "id": "MonkeyKing",
+      "display_name": "Wukong",
+      "title": "El Rey Mono",
+      "tags": [
+        "Fighter",
+        "Tank"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 8,
+        "defense": 5,
+        "magic": 2,
+        "difficulty": 3
+      }
+    },
+    "mordekaiser": {
+      "id": "Mordekaiser",
+      "display_name": "Mordekaiser",
+      "title": "La Pesadilla de Hierro",
+      "tags": [
+        "Fighter",
+        "Mage"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 4,
+        "defense": 6,
+        "magic": 7,
+        "difficulty": 4
+      }
+    },
+    "morgana": {
+      "id": "Morgana",
+      "display_name": "Morgana",
+      "title": "la Caída",
+      "tags": [
+        "Support",
+        "Mage"
+      ],
+      "primary_archetype": "Support",
+      "info": {
+        "attack": 1,
+        "defense": 6,
+        "magic": 8,
+        "difficulty": 1
+      }
+    },
+    "naafiri": {
+      "id": "Naafiri",
+      "display_name": "Naafiri",
+      "title": "Sabuesa de las Mil Dentelladas",
+      "tags": [
+        "Assassin",
+        "Fighter"
+      ],
+      "primary_archetype": "Assassin",
+      "info": {
+        "attack": 9,
+        "defense": 5,
+        "magic": 0,
+        "difficulty": 2
+      }
+    },
+    "nami": {
+      "id": "Nami",
+      "display_name": "Nami",
+      "title": "La Invocadora de Mareas",
+      "tags": [
+        "Support",
+        "Mage"
+      ],
+      "primary_archetype": "Support",
+      "info": {
+        "attack": 4,
+        "defense": 3,
+        "magic": 7,
+        "difficulty": 5
+      }
+    },
+    "nasus": {
+      "id": "Nasus",
+      "display_name": "Nasus",
+      "title": "El Guardián de las Arenas",
+      "tags": [
+        "Fighter",
+        "Tank"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 7,
+        "defense": 5,
+        "magic": 6,
+        "difficulty": 6
+      }
+    },
+    "nautilus": {
+      "id": "Nautilus",
+      "display_name": "Nautilus",
+      "title": "El Titán Abisal",
+      "tags": [
+        "Tank",
+        "Support"
+      ],
+      "primary_archetype": "Tank",
+      "info": {
+        "attack": 4,
+        "defense": 6,
+        "magic": 6,
+        "difficulty": 6
+      }
+    },
+    "neeko": {
+      "id": "Neeko",
+      "display_name": "Neeko",
+      "title": "la Camaleona Curiosa",
+      "tags": [
+        "Mage",
+        "Support"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 1,
+        "defense": 1,
+        "magic": 9,
+        "difficulty": 5
+      }
+    },
+    "nidalee": {
+      "id": "Nidalee",
+      "display_name": "Nidalee",
+      "title": "La Cazadora Bestial",
+      "tags": [
+        "Assassin",
+        "Mage"
+      ],
+      "primary_archetype": "Assassin",
+      "info": {
+        "attack": 5,
+        "defense": 4,
+        "magic": 7,
+        "difficulty": 8
+      }
+    },
+    "nilah": {
+      "id": "Nilah",
+      "display_name": "Nilah",
+      "title": "la Alegría Desatada",
+      "tags": [
+        "Fighter",
+        "Assassin"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 8,
+        "defense": 4,
+        "magic": 4,
+        "difficulty": 10
+      }
+    },
+    "nocturne": {
+      "id": "Nocturne",
+      "display_name": "Nocturne",
+      "title": "La Pesadilla Eterna",
+      "tags": [
+        "Fighter",
+        "Assassin"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 9,
+        "defense": 5,
+        "magic": 2,
+        "difficulty": 4
+      }
+    },
+    "nunu": {
+      "id": "Nunu",
+      "display_name": "Nunu y Willump",
+      "title": "Un Niño y su Yeti",
+      "tags": [
+        "Tank",
+        "Mage"
+      ],
+      "primary_archetype": "Tank",
+      "info": {
+        "attack": 4,
+        "defense": 6,
+        "magic": 7,
+        "difficulty": 4
+      }
+    },
+    "nunuywillump": {
+      "id": "Nunu",
+      "display_name": "Nunu y Willump",
+      "title": "Un Niño y su Yeti",
+      "tags": [
+        "Tank",
+        "Mage"
+      ],
+      "primary_archetype": "Tank",
+      "info": {
+        "attack": 4,
+        "defense": 6,
+        "magic": 7,
+        "difficulty": 4
+      }
+    },
+    "nunu y willump": {
+      "id": "Nunu",
+      "display_name": "Nunu y Willump",
+      "title": "Un Niño y su Yeti",
+      "tags": [
+        "Tank",
+        "Mage"
+      ],
+      "primary_archetype": "Tank",
+      "info": {
+        "attack": 4,
+        "defense": 6,
+        "magic": 7,
+        "difficulty": 4
+      }
+    },
+    "olaf": {
+      "id": "Olaf",
+      "display_name": "Olaf",
+      "title": "El Berserker",
+      "tags": [
+        "Fighter",
+        "Tank"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 9,
+        "defense": 5,
+        "magic": 3,
+        "difficulty": 3
+      }
+    },
+    "orianna": {
+      "id": "Orianna",
+      "display_name": "Orianna",
+      "title": "La Dama Mecánica",
+      "tags": [
+        "Mage",
+        "Support"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 4,
+        "defense": 3,
+        "magic": 9,
+        "difficulty": 7
+      }
+    },
+    "ornn": {
+      "id": "Ornn",
+      "display_name": "Ornn",
+      "title": "Las Llamas de la Forja",
+      "tags": [
+        "Tank"
+      ],
+      "primary_archetype": "Tank",
+      "info": {
+        "attack": 5,
+        "defense": 9,
+        "magic": 3,
+        "difficulty": 5
+      }
+    },
+    "pantheon": {
+      "id": "Pantheon",
+      "display_name": "Pantheon",
+      "title": "la Lanza Inquebrantable",
+      "tags": [
+        "Fighter",
+        "Assassin"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 9,
+        "defense": 4,
+        "magic": 3,
+        "difficulty": 4
+      }
+    },
+    "poppy": {
+      "id": "Poppy",
+      "display_name": "Poppy",
+      "title": "La Guardiana del Martillo",
+      "tags": [
+        "Tank",
+        "Fighter"
+      ],
+      "primary_archetype": "Tank",
+      "info": {
+        "attack": 6,
+        "defense": 7,
+        "magic": 2,
+        "difficulty": 6
+      }
+    },
+    "pyke": {
+      "id": "Pyke",
+      "display_name": "Pyke",
+      "title": "el Destripador de los Puertos",
+      "tags": [
+        "Support",
+        "Assassin"
+      ],
+      "primary_archetype": "Support",
+      "info": {
+        "attack": 9,
+        "defense": 3,
+        "magic": 1,
+        "difficulty": 7
+      }
+    },
+    "qiyana": {
+      "id": "Qiyana",
+      "display_name": "Qiyana",
+      "title": "La Emperatriz de los Elementos",
+      "tags": [
+        "Assassin"
+      ],
+      "primary_archetype": "Assassin",
+      "info": {
+        "attack": 0,
+        "defense": 2,
+        "magic": 4,
+        "difficulty": 8
+      }
+    },
+    "quinn": {
+      "id": "Quinn",
+      "display_name": "Quinn",
+      "title": "Las Alas de Demacia",
+      "tags": [
+        "Marksman",
+        "Assassin"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 9,
+        "defense": 4,
+        "magic": 2,
+        "difficulty": 5
+      }
+    },
+    "rakan": {
+      "id": "Rakan",
+      "display_name": "Rakan",
+      "title": "El Encantador",
+      "tags": [
+        "Support"
+      ],
+      "primary_archetype": "Support",
+      "info": {
+        "attack": 2,
+        "defense": 4,
+        "magic": 8,
+        "difficulty": 5
+      }
+    },
+    "rammus": {
+      "id": "Rammus",
+      "display_name": "Rammus",
+      "title": "El Armadurillo",
+      "tags": [
+        "Tank"
+      ],
+      "primary_archetype": "Tank",
+      "info": {
+        "attack": 4,
+        "defense": 10,
+        "magic": 5,
+        "difficulty": 5
+      }
+    },
+    "reksai": {
+      "id": "RekSai",
+      "display_name": "Rek'Sai",
+      "title": "La Amenaza Subterránea",
+      "tags": [
+        "Fighter",
+        "Tank"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 8,
+        "defense": 5,
+        "magic": 2,
+        "difficulty": 3
+      }
+    },
+    "rek'sai": {
+      "id": "RekSai",
+      "display_name": "Rek'Sai",
+      "title": "La Amenaza Subterránea",
+      "tags": [
+        "Fighter",
+        "Tank"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 8,
+        "defense": 5,
+        "magic": 2,
+        "difficulty": 3
+      }
+    },
+    "rell": {
+      "id": "Rell",
+      "display_name": "Rell",
+      "title": "la Dama de Hierro",
+      "tags": [
+        "Tank",
+        "Support"
+      ],
+      "primary_archetype": "Tank",
+      "info": {
+        "attack": 0,
+        "defense": 0,
+        "magic": 0,
+        "difficulty": 0
+      }
+    },
+    "renata": {
+      "id": "Renata",
+      "display_name": "Renata Glasc",
+      "title": "la Baronesa Química",
+      "tags": [
+        "Support",
+        "Mage"
+      ],
+      "primary_archetype": "Support",
+      "info": {
+        "attack": 2,
+        "defense": 6,
+        "magic": 9,
+        "difficulty": 8
+      }
+    },
+    "renataglasc": {
+      "id": "Renata",
+      "display_name": "Renata Glasc",
+      "title": "la Baronesa Química",
+      "tags": [
+        "Support",
+        "Mage"
+      ],
+      "primary_archetype": "Support",
+      "info": {
+        "attack": 2,
+        "defense": 6,
+        "magic": 9,
+        "difficulty": 8
+      }
+    },
+    "renata glasc": {
+      "id": "Renata",
+      "display_name": "Renata Glasc",
+      "title": "la Baronesa Química",
+      "tags": [
+        "Support",
+        "Mage"
+      ],
+      "primary_archetype": "Support",
+      "info": {
+        "attack": 2,
+        "defense": 6,
+        "magic": 9,
+        "difficulty": 8
+      }
+    },
+    "renekton": {
+      "id": "Renekton",
+      "display_name": "Renekton",
+      "title": "El Carnicero de las Arenas",
+      "tags": [
+        "Fighter",
+        "Tank"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 8,
+        "defense": 5,
+        "magic": 2,
+        "difficulty": 3
+      }
+    },
+    "rengar": {
+      "id": "Rengar",
+      "display_name": "Rengar",
+      "title": "El Acechador Orgulloso",
+      "tags": [
+        "Assassin",
+        "Fighter"
+      ],
+      "primary_archetype": "Assassin",
+      "info": {
+        "attack": 7,
+        "defense": 4,
+        "magic": 2,
+        "difficulty": 8
+      }
+    },
+    "riven": {
+      "id": "Riven",
+      "display_name": "Riven",
+      "title": "La Exiliada",
+      "tags": [
+        "Fighter",
+        "Assassin"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 8,
+        "defense": 5,
+        "magic": 1,
+        "difficulty": 8
+      }
+    },
+    "rumble": {
+      "id": "Rumble",
+      "display_name": "Rumble",
+      "title": "La Amenaza Mecánica",
+      "tags": [
+        "Fighter",
+        "Mage"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 3,
+        "defense": 6,
+        "magic": 8,
+        "difficulty": 10
+      }
+    },
+    "ryze": {
+      "id": "Ryze",
+      "display_name": "Ryze",
+      "title": "El Hechicero Rúnico",
+      "tags": [
+        "Mage"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 2,
+        "defense": 2,
+        "magic": 10,
+        "difficulty": 7
+      }
+    },
+    "samira": {
+      "id": "Samira",
+      "display_name": "Samira",
+      "title": "la Rosa del Desierto",
+      "tags": [
+        "Marksman",
+        "Assassin"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 8,
+        "defense": 5,
+        "magic": 3,
+        "difficulty": 6
+      }
+    },
+    "sejuani": {
+      "id": "Sejuani",
+      "display_name": "Sejuani",
+      "title": "La Furia del Norte",
+      "tags": [
+        "Tank"
+      ],
+      "primary_archetype": "Tank",
+      "info": {
+        "attack": 5,
+        "defense": 7,
+        "magic": 6,
+        "difficulty": 4
+      }
+    },
+    "senna": {
+      "id": "Senna",
+      "display_name": "Senna",
+      "title": "la Redentora",
+      "tags": [
+        "Support",
+        "Marksman"
+      ],
+      "primary_archetype": "Support",
+      "info": {
+        "attack": 7,
+        "defense": 2,
+        "magic": 6,
+        "difficulty": 7
+      }
+    },
+    "seraphine": {
+      "id": "Seraphine",
+      "display_name": "Seraphine",
+      "title": "la Cantante Soñadora",
+      "tags": [
+        "Support",
+        "Mage"
+      ],
+      "primary_archetype": "Support",
+      "info": {
+        "attack": 0,
+        "defense": 0,
+        "magic": 0,
+        "difficulty": 0
+      }
+    },
+    "sett": {
+      "id": "Sett",
+      "display_name": "Sett",
+      "title": "el Jefe",
+      "tags": [
+        "Fighter",
+        "Tank"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 8,
+        "defense": 5,
+        "magic": 1,
+        "difficulty": 2
+      }
+    },
+    "shaco": {
+      "id": "Shaco",
+      "display_name": "Shaco",
+      "title": "El Bufón Siniestro",
+      "tags": [
+        "Assassin"
+      ],
+      "primary_archetype": "Assassin",
+      "info": {
+        "attack": 8,
+        "defense": 4,
+        "magic": 6,
+        "difficulty": 9
+      }
+    },
+    "shen": {
+      "id": "Shen",
+      "display_name": "Shen",
+      "title": "El Ojo del Crepúsculo",
+      "tags": [
+        "Tank"
+      ],
+      "primary_archetype": "Tank",
+      "info": {
+        "attack": 3,
+        "defense": 9,
+        "magic": 3,
+        "difficulty": 4
+      }
+    },
+    "shyvana": {
+      "id": "Shyvana",
+      "display_name": "Shyvana",
+      "title": "la Medio Dragón",
+      "tags": [
+        "Fighter",
+        "Tank"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 8,
+        "defense": 6,
+        "magic": 3,
+        "difficulty": 4
+      }
+    },
+    "singed": {
+      "id": "Singed",
+      "display_name": "Singed",
+      "title": "El Químico Loco",
+      "tags": [
+        "Tank",
+        "Mage"
+      ],
+      "primary_archetype": "Tank",
+      "info": {
+        "attack": 4,
+        "defense": 8,
+        "magic": 7,
+        "difficulty": 5
+      }
+    },
+    "sion": {
+      "id": "Sion",
+      "display_name": "Sion",
+      "title": "El Coloso no Muerto",
+      "tags": [
+        "Tank",
+        "Fighter"
+      ],
+      "primary_archetype": "Tank",
+      "info": {
+        "attack": 5,
+        "defense": 9,
+        "magic": 3,
+        "difficulty": 5
+      }
+    },
+    "sivir": {
+      "id": "Sivir",
+      "display_name": "Sivir",
+      "title": "La Señora de la Batalla",
+      "tags": [
+        "Marksman"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 9,
+        "defense": 3,
+        "magic": 1,
+        "difficulty": 4
+      }
+    },
+    "skarner": {
+      "id": "Skarner",
+      "display_name": "Skarner",
+      "title": "el Soberano Primigenio",
+      "tags": [
+        "Tank",
+        "Fighter"
+      ],
+      "primary_archetype": "Tank",
+      "info": {
+        "attack": 7,
+        "defense": 8,
+        "magic": 5,
+        "difficulty": 5
+      }
+    },
+    "smolder": {
+      "id": "Smolder",
+      "display_name": "Smolder",
+      "title": "el Heredero de las Llamas",
+      "tags": [
+        "Marksman",
+        "Mage"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 8,
+        "defense": 2,
+        "magic": 5,
+        "difficulty": 6
+      }
+    },
+    "sona": {
+      "id": "Sona",
+      "display_name": "Sona",
+      "title": "La Virtuosa de las Cuerdas",
+      "tags": [
+        "Support",
+        "Mage"
+      ],
+      "primary_archetype": "Support",
+      "info": {
+        "attack": 5,
+        "defense": 2,
+        "magic": 8,
+        "difficulty": 4
+      }
+    },
+    "soraka": {
+      "id": "Soraka",
+      "display_name": "Soraka",
+      "title": "La Hija de las Estrellas",
+      "tags": [
+        "Support",
+        "Mage"
+      ],
+      "primary_archetype": "Support",
+      "info": {
+        "attack": 2,
+        "defense": 5,
+        "magic": 7,
+        "difficulty": 3
+      }
+    },
+    "swain": {
+      "id": "Swain",
+      "display_name": "Swain",
+      "title": "el Gran General de Noxus",
+      "tags": [
+        "Mage",
+        "Support"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 2,
+        "defense": 6,
+        "magic": 9,
+        "difficulty": 8
+      }
+    },
+    "sylas": {
+      "id": "Sylas",
+      "display_name": "Sylas",
+      "title": "el Desencadenado",
+      "tags": [
+        "Mage",
+        "Assassin"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 3,
+        "defense": 4,
+        "magic": 8,
+        "difficulty": 5
+      }
+    },
+    "syndra": {
+      "id": "Syndra",
+      "display_name": "Syndra",
+      "title": "La Soberana Oscura",
+      "tags": [
+        "Mage"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 2,
+        "defense": 3,
+        "magic": 9,
+        "difficulty": 8
+      }
+    },
+    "tahmkench": {
+      "id": "TahmKench",
+      "display_name": "Tahm Kench",
+      "title": "El Rey del Río",
+      "tags": [
+        "Tank",
+        "Support"
+      ],
+      "primary_archetype": "Tank",
+      "info": {
+        "attack": 3,
+        "defense": 9,
+        "magic": 6,
+        "difficulty": 5
+      }
+    },
+    "tahm kench": {
+      "id": "TahmKench",
+      "display_name": "Tahm Kench",
+      "title": "El Rey del Río",
+      "tags": [
+        "Tank",
+        "Support"
+      ],
+      "primary_archetype": "Tank",
+      "info": {
+        "attack": 3,
+        "defense": 9,
+        "magic": 6,
+        "difficulty": 5
+      }
+    },
+    "taliyah": {
+      "id": "Taliyah",
+      "display_name": "Taliyah",
+      "title": "La Tejedora de Piedra",
+      "tags": [
+        "Mage",
+        "Support"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 1,
+        "defense": 7,
+        "magic": 8,
+        "difficulty": 5
+      }
+    },
+    "talon": {
+      "id": "Talon",
+      "display_name": "Talon",
+      "title": "La Sombra de la Espada",
+      "tags": [
+        "Assassin"
+      ],
+      "primary_archetype": "Assassin",
+      "info": {
+        "attack": 9,
+        "defense": 3,
+        "magic": 1,
+        "difficulty": 7
+      }
+    },
+    "taric": {
+      "id": "Taric",
+      "display_name": "Taric",
+      "title": "El Escudo de Valoran",
+      "tags": [
+        "Support",
+        "Tank"
+      ],
+      "primary_archetype": "Support",
+      "info": {
+        "attack": 4,
+        "defense": 8,
+        "magic": 5,
+        "difficulty": 3
+      }
+    },
+    "teemo": {
+      "id": "Teemo",
+      "display_name": "Teemo",
+      "title": "El Explorador Veloz",
+      "tags": [
+        "Marksman",
+        "Mage"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 5,
+        "defense": 3,
+        "magic": 7,
+        "difficulty": 6
+      }
+    },
+    "thresh": {
+      "id": "Thresh",
+      "display_name": "Thresh",
+      "title": "El Carcelero Implacable",
+      "tags": [
+        "Support",
+        "Tank"
+      ],
+      "primary_archetype": "Support",
+      "info": {
+        "attack": 5,
+        "defense": 6,
+        "magic": 6,
+        "difficulty": 7
+      }
+    },
+    "tristana": {
+      "id": "Tristana",
+      "display_name": "Tristana",
+      "title": "La Artillera Yordle",
+      "tags": [
+        "Marksman",
+        "Assassin"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 9,
+        "defense": 3,
+        "magic": 5,
+        "difficulty": 4
+      }
+    },
+    "trundle": {
+      "id": "Trundle",
+      "display_name": "Trundle",
+      "title": "El Rey Trol",
+      "tags": [
+        "Fighter",
+        "Tank"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 7,
+        "defense": 6,
+        "magic": 2,
+        "difficulty": 5
+      }
+    },
+    "tryndamere": {
+      "id": "Tryndamere",
+      "display_name": "Tryndamere",
+      "title": "El Rey Bárbaro",
+      "tags": [
+        "Fighter",
+        "Assassin"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 10,
+        "defense": 5,
+        "magic": 2,
+        "difficulty": 5
+      }
+    },
+    "twistedfate": {
+      "id": "TwistedFate",
+      "display_name": "Twisted Fate",
+      "title": "El Maestro de las Cartas",
+      "tags": [
+        "Mage",
+        "Marksman"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 6,
+        "defense": 2,
+        "magic": 6,
+        "difficulty": 9
+      }
+    },
+    "twisted fate": {
+      "id": "TwistedFate",
+      "display_name": "Twisted Fate",
+      "title": "El Maestro de las Cartas",
+      "tags": [
+        "Mage",
+        "Marksman"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 6,
+        "defense": 2,
+        "magic": 6,
+        "difficulty": 9
+      }
+    },
+    "twitch": {
+      "id": "Twitch",
+      "display_name": "Twitch",
+      "title": "La Rata Apestada",
+      "tags": [
+        "Marksman",
+        "Assassin"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 9,
+        "defense": 2,
+        "magic": 3,
+        "difficulty": 6
+      }
+    },
+    "udyr": {
+      "id": "Udyr",
+      "display_name": "Udyr",
+      "title": "El Caminante Espiritual",
+      "tags": [
+        "Fighter",
+        "Tank"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 8,
+        "defense": 7,
+        "magic": 4,
+        "difficulty": 7
+      }
+    },
+    "urgot": {
+      "id": "Urgot",
+      "display_name": "Urgot",
+      "title": "la Pesadilla Mecánica",
+      "tags": [
+        "Fighter",
+        "Tank"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 8,
+        "defense": 5,
+        "magic": 3,
+        "difficulty": 8
+      }
+    },
+    "varus": {
+      "id": "Varus",
+      "display_name": "Varus",
+      "title": "La Flecha del Castigo",
+      "tags": [
+        "Marksman",
+        "Mage"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 7,
+        "defense": 3,
+        "magic": 4,
+        "difficulty": 2
+      }
+    },
+    "vayne": {
+      "id": "Vayne",
+      "display_name": "Vayne",
+      "title": "La Cazadora Noctívaga",
+      "tags": [
+        "Marksman",
+        "Assassin"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 10,
+        "defense": 1,
+        "magic": 1,
+        "difficulty": 8
+      }
+    },
+    "veigar": {
+      "id": "Veigar",
+      "display_name": "Veigar",
+      "title": "El Pequeño Maestro del Mal",
+      "tags": [
+        "Mage"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 2,
+        "defense": 2,
+        "magic": 10,
+        "difficulty": 7
+      }
+    },
+    "velkoz": {
+      "id": "Velkoz",
+      "display_name": "Vel'Koz",
+      "title": "El Ojo del Vacío",
+      "tags": [
+        "Mage",
+        "Support"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 2,
+        "defense": 2,
+        "magic": 10,
+        "difficulty": 8
+      }
+    },
+    "vel'koz": {
+      "id": "Velkoz",
+      "display_name": "Vel'Koz",
+      "title": "El Ojo del Vacío",
+      "tags": [
+        "Mage",
+        "Support"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 2,
+        "defense": 2,
+        "magic": 10,
+        "difficulty": 8
+      }
+    },
+    "vex": {
+      "id": "Vex",
+      "display_name": "Vex",
+      "title": "la Lúgubre",
+      "tags": [
+        "Mage"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 0,
+        "defense": 0,
+        "magic": 0,
+        "difficulty": 0
+      }
+    },
+    "vi": {
+      "id": "Vi",
+      "display_name": "Vi",
+      "title": "La Agente de Piltover",
+      "tags": [
+        "Fighter",
+        "Assassin"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 8,
+        "defense": 5,
+        "magic": 3,
+        "difficulty": 4
+      }
+    },
+    "viego": {
+      "id": "Viego",
+      "display_name": "Viego",
+      "title": "el Rey Arruinado",
+      "tags": [
+        "Fighter",
+        "Assassin"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 6,
+        "defense": 4,
+        "magic": 2,
+        "difficulty": 5
+      }
+    },
+    "viktor": {
+      "id": "Viktor",
+      "display_name": "Viktor",
+      "title": "el Heraldo de lo Arcano",
+      "tags": [
+        "Mage"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 2,
+        "defense": 4,
+        "magic": 10,
+        "difficulty": 9
+      }
+    },
+    "vladimir": {
+      "id": "Vladimir",
+      "display_name": "Vladimir",
+      "title": "El Segador Carmesí",
+      "tags": [
+        "Mage",
+        "Fighter"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 2,
+        "defense": 6,
+        "magic": 8,
+        "difficulty": 7
+      }
+    },
+    "volibear": {
+      "id": "Volibear",
+      "display_name": "Volibear",
+      "title": "la Tormenta Incesante",
+      "tags": [
+        "Fighter",
+        "Tank"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 7,
+        "defense": 7,
+        "magic": 4,
+        "difficulty": 3
+      }
+    },
+    "warwick": {
+      "id": "Warwick",
+      "display_name": "Warwick",
+      "title": "la Ira Descontrolada de Zaun",
+      "tags": [
+        "Fighter",
+        "Tank"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 9,
+        "defense": 5,
+        "magic": 3,
+        "difficulty": 3
+      }
+    },
+    "xayah": {
+      "id": "Xayah",
+      "display_name": "Xayah",
+      "title": "La Rebelde",
+      "tags": [
+        "Marksman"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 10,
+        "defense": 6,
+        "magic": 1,
+        "difficulty": 5
+      }
+    },
+    "xerath": {
+      "id": "Xerath",
+      "display_name": "Xerath",
+      "title": "El Mago Ascendente",
+      "tags": [
+        "Mage",
+        "Support"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 1,
+        "defense": 3,
+        "magic": 10,
+        "difficulty": 8
+      }
+    },
+    "xinzhao": {
+      "id": "XinZhao",
+      "display_name": "Xin Zhao",
+      "title": "El Senescal de Demacia",
+      "tags": [
+        "Fighter",
+        "Tank"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 8,
+        "defense": 6,
+        "magic": 3,
+        "difficulty": 2
+      }
+    },
+    "xin zhao": {
+      "id": "XinZhao",
+      "display_name": "Xin Zhao",
+      "title": "El Senescal de Demacia",
+      "tags": [
+        "Fighter",
+        "Tank"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 8,
+        "defense": 6,
+        "magic": 3,
+        "difficulty": 2
+      }
+    },
+    "yasuo": {
+      "id": "Yasuo",
+      "display_name": "Yasuo",
+      "title": "La Espada sin Honor",
+      "tags": [
+        "Fighter",
+        "Assassin"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 8,
+        "defense": 4,
+        "magic": 4,
+        "difficulty": 10
+      }
+    },
+    "yone": {
+      "id": "Yone",
+      "display_name": "Yone",
+      "title": "el Imperecedero",
+      "tags": [
+        "Fighter",
+        "Assassin"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 8,
+        "defense": 4,
+        "magic": 4,
+        "difficulty": 8
+      }
+    },
+    "yorick": {
+      "id": "Yorick",
+      "display_name": "Yorick",
+      "title": "Pastor de las Almas Perdidas",
+      "tags": [
+        "Fighter",
+        "Tank"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 6,
+        "defense": 6,
+        "magic": 4,
+        "difficulty": 6
+      }
+    },
+    "yunara": {
+      "id": "Yunara",
+      "display_name": "Yunara",
+      "title": "la Fe Inquebrantable",
+      "tags": [
+        "Marksman"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 9,
+        "defense": 2,
+        "magic": 0,
+        "difficulty": 4
+      }
+    },
+    "yuumi": {
+      "id": "Yuumi",
+      "display_name": "Yuumi",
+      "title": "la Gata Mágica",
+      "tags": [
+        "Support",
+        "Mage"
+      ],
+      "primary_archetype": "Support",
+      "info": {
+        "attack": 5,
+        "defense": 1,
+        "magic": 8,
+        "difficulty": 2
+      }
+    },
+    "zaahen": {
+      "id": "Zaahen",
+      "display_name": "Zaahen",
+      "title": "El Impertérrito",
+      "tags": [
+        "Fighter"
+      ],
+      "primary_archetype": "Fighter",
+      "info": {
+        "attack": 8,
+        "defense": 6,
+        "magic": 1,
+        "difficulty": 2
+      }
+    },
+    "zac": {
+      "id": "Zac",
+      "display_name": "Zac",
+      "title": "El Arma Secreta",
+      "tags": [
+        "Tank",
+        "Fighter"
+      ],
+      "primary_archetype": "Tank",
+      "info": {
+        "attack": 3,
+        "defense": 7,
+        "magic": 7,
+        "difficulty": 8
+      }
+    },
+    "zed": {
+      "id": "Zed",
+      "display_name": "Zed",
+      "title": "El Maestro de las Sombras",
+      "tags": [
+        "Assassin"
+      ],
+      "primary_archetype": "Assassin",
+      "info": {
+        "attack": 9,
+        "defense": 2,
+        "magic": 1,
+        "difficulty": 7
+      }
+    },
+    "zeri": {
+      "id": "Zeri",
+      "display_name": "Zeri",
+      "title": "La Chispa de Zaun",
+      "tags": [
+        "Marksman"
+      ],
+      "primary_archetype": "Marksman",
+      "info": {
+        "attack": 8,
+        "defense": 5,
+        "magic": 3,
+        "difficulty": 6
+      }
+    },
+    "ziggs": {
+      "id": "Ziggs",
+      "display_name": "Ziggs",
+      "title": "El Experto en Hexplosivos",
+      "tags": [
+        "Mage"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 2,
+        "defense": 4,
+        "magic": 9,
+        "difficulty": 4
+      }
+    },
+    "zilean": {
+      "id": "Zilean",
+      "display_name": "Zilean",
+      "title": "El Guardián del Tiempo",
+      "tags": [
+        "Support",
+        "Mage"
+      ],
+      "primary_archetype": "Support",
+      "info": {
+        "attack": 2,
+        "defense": 5,
+        "magic": 8,
+        "difficulty": 6
+      }
+    },
+    "zoe": {
+      "id": "Zoe",
+      "display_name": "Zoe",
+      "title": "el Aspecto del Crepúsculo",
+      "tags": [
+        "Mage"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 1,
+        "defense": 7,
+        "magic": 8,
+        "difficulty": 5
+      }
+    },
+    "zyra": {
+      "id": "Zyra",
+      "display_name": "Zyra",
+      "title": "La Dama de Espinas",
+      "tags": [
+        "Mage",
+        "Support"
+      ],
+      "primary_archetype": "Mage",
+      "info": {
+        "attack": 4,
+        "defense": 3,
+        "magic": 8,
+        "difficulty": 7
+      }
+    }
+  }
+}

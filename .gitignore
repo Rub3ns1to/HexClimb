@@ -12,11 +12,13 @@ venv/
 .coverage
 htmlcov/
 
-# Local SQLite cache & generated data
+# Local SQLite cache & generated datasets
 data/cache/*.db
 data/cache/*.db-wal
 data/cache/*.db-shm
 data/cache/*.sqlite*
+data/ml_dataset.csv
+data/*.csv
 
 # OS & Editors
 .DS_Store

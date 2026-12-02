@@ -51,6 +51,8 @@ def test_root_and_health_endpoints(client: TestClient) -> None:
     body = health.json()
     assert body["status"] == "ok"
     assert body["app_port"] == 8001
+    assert body["coach_mode"] == "expert"
+    assert body["ml_model_ready"] is True
     assert body["riot_api_configured"] is False
     assert body["openrouter_configured"] is False
 
@@ -102,7 +104,9 @@ def test_analyze_demo_player_end_to_end(client: TestClient) -> None:
     assert data["montecarlo"]["current_scenario"]["simulations"] == 1000
     assert data["montecarlo"]["improved_scenario"]["simulations"] == 1000
     assert data["montecarlo"]["improved_scenario"]["winrate_pct"] > data["montecarlo"]["current_scenario"]["winrate_pct"]
-    assert data["coach_plan"]["source"] == "fallback"
+    assert data["ml_insights"] is not None
+    assert data["ml_insights"]["model_card"]["win_model_auc"] >= 0.5
+    assert data["coach_plan"]["source"] == "expert_ml"
     assert len(data["coach_plan"]["priority_gaps"]) >= 2
 
 

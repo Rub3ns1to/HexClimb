@@ -243,6 +243,7 @@ async def test_openrouter_retries_with_free_router_on_402(monkeypatch) -> None:
     monkeypatch.setattr(httpx.AsyncClient, "post", fake_post)
 
     settings = Settings(
+        coach_mode="openrouter",
         openrouter_api_key="sk-or-v1-test-valid-key-123456",
         openrouter_model="google/gemini-2.0-flash-001",
     )

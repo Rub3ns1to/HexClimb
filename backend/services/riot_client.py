@@ -131,28 +131,14 @@ def _normalize_role(raw_position: str | None, lane: str | None = None) -> str:
     return "MIDDLE"
 
 
-def parse_match_for_puuid(match_payload: dict[str, Any], puuid: str) -> dict[str, Any] | None:
-    """Extract a normalized MatchSummary dictionary for a specific puuid from Match-V5 JSON."""
-    metadata = match_payload.get("metadata", {})
-    info = match_payload.get("info", {})
-    match_id = str(metadata.get("matchId", ""))
-    participants = info.get("participants", [])
-
-    target_p: dict[str, Any] | None = None
-    for participant in participants:
-        if participant.get("puuid") == puuid:
-            target_p = participant
-            break
-
-    if target_p is None:
-        return None
-
-    duration_sec = int(info.get("gameDuration", 0))
-    # Riot Match-V5 historically used ms in some older patches if < 10000 was unlikely,
-    # modern endpoints return seconds; guard only absurdly huge values (> 100000).
-    if duration_sec > 100000:
-        duration_sec = duration_sec // 1000
-
+def _extract_participant_features(
+    target_p: dict[str, Any],
+    participants: list[dict[str, Any]],
+    duration_sec: int,
+    match_id: str,
+    game_creation: int,
+) -> dict[str, Any]:
+    """Build normalized match summary + extended map/objective telemetry for one participant."""
     early_surrender = bool(target_p.get("gameEndedInEarlySurrender", False))
     is_remake = duration_sec < 300 or early_surrender
     duration_min = max(duration_sec / 60.0, 1.0)
@@ -163,6 +149,7 @@ def parse_match_for_puuid(match_payload: dict[str, Any], puuid: str) -> dict[str
     cs = int(target_p.get("totalMinionsKilled", 0)) + int(target_p.get("neutralMinionsKilled", 0))
     vision_score = float(target_p.get("visionScore", 0.0))
     damage_dealt = int(target_p.get("totalDamageDealtToChampions", 0))
+    gold_earned = int(target_p.get("goldEarned", 0))
 
     challenges = target_p.get("challenges") or {}
     if "killParticipation" in challenges and challenges["killParticipation"] is not None:
@@ -180,6 +167,30 @@ def parse_match_for_puuid(match_payload: dict[str, Any], puuid: str) -> dict[str
         target_p.get("lane"),
     )
 
+    if "goldPerMinute" in challenges and challenges["goldPerMinute"] is not None:
+        gold_per_min = float(challenges["goldPerMinute"])
+    else:
+        gold_per_min = gold_earned / duration_min
+
+    lane_cs_10 = float(challenges.get("laneMinionsFirst10Minutes") or 0.0)
+    jungle_cs_10 = float(challenges.get("jungleCsBefore10Minutes") or 0.0)
+    cs_at_10 = round(lane_cs_10 + jungle_cs_10, 1)
+
+    control_wards = int(target_p.get("visionWardsBoughtInGame", 0))
+    wards_placed = int(target_p.get("wardsPlaced", 0))
+    wards_killed = int(target_p.get("wardsKilled", 0))
+    objective_damage = int(target_p.get("damageDealtToObjectives", 0))
+    turret_damage = int(target_p.get("damageDealtToTurrets", 0))
+    time_dead_sec = int(target_p.get("totalTimeSpentDead", 0))
+    time_dead_pct = max(0.0, min(100.0, round((time_dead_sec / max(duration_sec, 1)) * 100.0, 1)))
+    solo_kills = int(challenges.get("soloKills") or 0)
+    epic_takedowns = (
+        int(target_p.get("dragonKills", 0))
+        + int(target_p.get("baronKills", 0))
+        + int(challenges.get("riftHeraldTakedowns") or 0)
+        + int(challenges.get("voidMonsterKill") or 0)
+    )
+
     return {
         "match_id": match_id,
         "champion_name": str(target_p.get("championName", "Unknown")),
@@ -195,9 +206,109 @@ def parse_match_for_puuid(match_payload: dict[str, Any], puuid: str) -> dict[str
         "damage_dealt": damage_dealt,
         "damage_per_min": round(damage_dealt / duration_min, 1),
         "game_duration_sec": duration_sec,
-        "game_creation": int(info.get("gameCreation", 0)),
+        "game_creation": game_creation,
         "is_remake": is_remake,
+        "gold_per_min": round(gold_per_min, 1),
+        "control_wards": control_wards,
+        "wards_placed": wards_placed,
+        "wards_killed": wards_killed,
+        "objective_damage": objective_damage,
+        "turret_damage": turret_damage,
+        "cs_at_10": cs_at_10,
+        "time_dead_pct": time_dead_pct,
+        "solo_kills": solo_kills,
+        "epic_takedowns": epic_takedowns,
     }
+
+
+def parse_match_for_puuid(match_payload: dict[str, Any], puuid: str) -> dict[str, Any] | None:
+    """Extract a normalized MatchSummary dictionary for a specific puuid from Match-V5 JSON."""
+    metadata = match_payload.get("metadata", {})
+    info = match_payload.get("info", {})
+    match_id = str(metadata.get("matchId", ""))
+    participants = info.get("participants", [])
+
+    target_p: dict[str, Any] | None = None
+    for participant in participants:
+        if participant.get("puuid") == puuid:
+            target_p = participant
+            break
+
+    if target_p is None:
+        return None
+
+    duration_sec = int(info.get("gameDuration", 0))
+    if duration_sec > 100000:
+        duration_sec = duration_sec // 1000
+    game_creation = int(info.get("gameCreation", 0))
+
+    return _extract_participant_features(
+        target_p=target_p,
+        participants=participants,
+        duration_sec=duration_sec,
+        match_id=match_id,
+        game_creation=game_creation,
+    )
+
+
+def parse_all_participants_for_ml(
+    match_payload: dict[str, Any],
+    *,
+    tier: str,
+    absolute_lp: int,
+    patch: str = "",
+) -> list[dict[str, Any]]:
+    """Extract anonymized ML training rows for all 10 participants in a valid Match-V5 game."""
+    metadata = match_payload.get("metadata", {})
+    info = match_payload.get("info", {})
+    match_id = str(metadata.get("matchId", ""))
+    participants = info.get("participants", [])
+    duration_sec = int(info.get("gameDuration", 0))
+    if duration_sec > 100000:
+        duration_sec = duration_sec // 1000
+
+    if duration_sec < 300:
+        return []
+
+    game_version = str(info.get("gameVersion", patch))
+    short_patch = ".".join(game_version.split(".")[:2]) if game_version else patch
+    game_creation = int(info.get("gameCreation", 0))
+
+    rows: list[dict[str, Any]] = []
+    for participant in participants:
+        feat = _extract_participant_features(
+            target_p=participant,
+            participants=participants,
+            duration_sec=duration_sec,
+            match_id=match_id,
+            game_creation=game_creation,
+        )
+        if feat["is_remake"]:
+            continue
+        rows.append(
+            {
+                "match_id": match_id,
+                "patch": short_patch,
+                "tier": tier.upper(),
+                "absolute_lp": int(absolute_lp),
+                "role": feat["role"],
+                "win": int(feat["win"]),
+                "cs_per_min": feat["cs_per_min"],
+                "deaths_per_game": float(feat["deaths"]),
+                "vision_score": feat["vision_score"],
+                "kill_participation": feat["kill_participation"],
+                "damage_per_min": feat["damage_per_min"],
+                "gold_per_min": feat["gold_per_min"],
+                "control_wards": float(feat["control_wards"]),
+                "objective_damage": float(feat["objective_damage"]),
+                "turret_damage": float(feat["turret_damage"]),
+                "cs_at_10": feat["cs_at_10"],
+                "time_dead_pct": feat["time_dead_pct"],
+                "epic_takedowns": float(feat["epic_takedowns"]),
+                "game_duration_min": round(duration_sec / 60.0, 1),
+            }
+        )
+    return rows
 
 
 class RiotClient:
@@ -297,7 +408,7 @@ class RiotClient:
 
         cached_account = self.cache_db.get_kv(lookup_key, self.ttl_seconds)
         if cached_account and "puuid" in cached_account:
-            bundle_key = f"player_bundle:{platform}:{cached_account['puuid']}"
+            bundle_key = f"player_bundle_v2:{platform}:{cached_account['puuid']}"
             cached_bundle = self.cache_db.get_kv(bundle_key, self.ttl_seconds)
             if cached_bundle:
                 return cached_bundle, True
@@ -318,7 +429,7 @@ class RiotClient:
                 {"puuid": puuid, "game_name": resolved_name, "tag_line": resolved_tag},
             )
 
-            bundle_key = f"player_bundle:{platform}:{puuid}"
+            bundle_key = f"player_bundle_v2:{platform}:{puuid}"
             cached_bundle = self.cache_db.get_kv(bundle_key, self.ttl_seconds)
             if cached_bundle:
                 return cached_bundle, True
@@ -390,7 +501,7 @@ class RiotClient:
                 if len(valid_matches) >= 20:
                     break
 
-                cache_match_key = f"{match_id}:{puuid}"
+                cache_match_key = f"match_v2:{match_id}:{puuid}"
                 cached_match = self.cache_db.get_match(cache_match_key)
                 if cached_match is None:
                     match_url = (

@@ -33,6 +33,7 @@ from backend.services.metrics_engine import (
     get_higher_target_options,
     target_rank_to_absolute_lp,
 )
+from backend.services.ml_predictor import is_ml_model_ready, predict_player_insights
 from backend.services.montecarlo import run_comparative_montecarlo
 from backend.services.riot_client import (
     REGION_CONFIG,
@@ -106,6 +107,8 @@ async def health_check(request: Request) -> HealthResponse:
     return HealthResponse(
         status="ok",
         app_port=settings.app_port,
+        coach_mode=settings.coach_mode,
+        ml_model_ready=is_ml_model_ready(),
         riot_api_configured=settings.has_riot_api_key,
         openrouter_configured=settings.has_openrouter_api_key,
         openrouter_model=settings.openrouter_model,
@@ -200,9 +203,11 @@ async def analyze_climb_plan(payload: AnalyzeRequest, request: Request) -> Analy
             platform = validate_region(payload.region)
         except RiotAPIError as exc:
             raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
-        bundle_key = f"player_bundle:{platform}:{payload.puuid}"
+        bundle_key = f"player_bundle_v2:{platform}:{payload.puuid}"
         # Allow up to 24h on an already-fetched session bundle so Screen 2 -> Screen 3 never drops
         bundle = cache_db.get_kv(bundle_key, ttl_seconds=86400)
+        if bundle is None:
+            bundle = cache_db.get_kv(f"player_bundle:{platform}:{payload.puuid}", ttl_seconds=86400)
         if bundle is None:
             raise HTTPException(
                 status_code=404,
@@ -270,6 +275,14 @@ async def analyze_climb_plan(payload: AnalyzeRequest, request: Request) -> Analy
         seed=42,
     )
 
+    ml_insights = predict_player_insights(
+        metrics=recent_metrics,
+        role=payload.role,
+        current_rank=current_rank,
+        radar_comparisons=radar_comparisons,
+        matches=valid_matches,
+    )
+
     coach_plan = await generate_coach_plan(
         settings=settings,
         is_demo=payload.is_demo,
@@ -284,6 +297,7 @@ async def analyze_climb_plan(payload: AnalyzeRequest, request: Request) -> Analy
         radar_comparisons=radar_comparisons,
         priority_gaps=priority_gaps,
         montecarlo=montecarlo,
+        ml_insights=ml_insights,
     )
 
     return AnalysisResponse(
@@ -303,5 +317,6 @@ async def analyze_climb_plan(payload: AnalyzeRequest, request: Request) -> Analy
         radar_comparisons=radar_comparisons,
         priority_gaps=priority_gaps,
         montecarlo=montecarlo,
+        ml_insights=ml_insights,
         coach_plan=coach_plan,
     )

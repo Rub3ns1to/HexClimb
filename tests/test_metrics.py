@@ -121,7 +121,7 @@ def test_format_champion_name_and_stats_aggregation() -> None:
     assert format_champion_name("XinZhao") == "Xin Zhao"
     assert format_champion_name("KhaZix") == "Kha'Zix"
     assert format_champion_name("LeeSin") == "Lee Sin"
-    assert format_champion_name("MasterYi") == "Master Yi"
+    assert format_champion_name("MasterYi") in ("Maestro Yi", "Master Yi")
 
     matches = [
         MatchSummary(

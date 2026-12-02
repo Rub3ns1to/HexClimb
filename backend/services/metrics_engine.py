@@ -18,6 +18,7 @@ from backend.schemas import (
     Role,
     TargetRankOption,
     Tier,
+    TiltAnalysis,
 )
 
 ROLE_LABELS: dict[Role, str] = {
@@ -130,15 +131,65 @@ CHAMPION_DISPLAY_NAMES: dict[str, str] = {
 }
 
 
+@lru_cache(maxsize=1)
+def load_champion_archetypes() -> dict[str, Any]:
+    """Load official champion tags & archetypes synced from Data Dragon."""
+    path = DATA_DIR / "champion_archetypes.json"
+    if not path.exists():
+        return {"patch": "unknown", "champions": {}}
+    with path.open("r", encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def get_champion_archetype(raw_name: str) -> dict[str, Any]:
+    """Return champion display name, primary archetype, and tags with safe fallback."""
+    cleaned = (raw_name or "").strip()
+    catalog = load_champion_archetypes().get("champions", {})
+    key = cleaned.lower()
+    compact_key = key.replace(" ", "").replace("'", "").replace(".", "")
+    entry = catalog.get(key) or catalog.get(compact_key)
+    if entry:
+        return entry
+    return {
+        "id": cleaned or "Unknown",
+        "display_name": format_champion_name(cleaned),
+        "title": "",
+        "tags": ["Fighter"],
+        "primary_archetype": "Fighter",
+        "info": {},
+    }
+
+
 def format_champion_name(raw_name: str) -> str:
     """Convert Riot Match-V5 internal champion identifiers to clean display names."""
     cleaned = (raw_name or "").strip()
     if not cleaned:
         return "Desconocido"
-    mapped = CHAMPION_DISPLAY_NAMES.get(cleaned.lower())
+    catalog = load_champion_archetypes().get("champions", {})
+    key = cleaned.lower()
+    if key in catalog and catalog[key].get("display_name"):
+        return str(catalog[key]["display_name"])
+    mapped = CHAMPION_DISPLAY_NAMES.get(key)
     if mapped:
         return mapped
     return re.sub(r"(?<=[a-z])(?=[A-Z])", " ", cleaned)
+
+
+def absolute_lp_to_rank(absolute_lp: float) -> tuple[Tier, str | None, str]:
+    """Convert a continuous ladder LP score into nearest (tier, division, display_name)."""
+    clamped = max(0, int(round(absolute_lp)))
+    if clamped >= 3450:
+        return "CHALLENGER", None, format_rank_display("CHALLENGER", None)
+    if clamped >= 3050:
+        return "GRANDMASTER", None, format_rank_display("GRANDMASTER", None)
+    if clamped >= 2800:
+        return "MASTER", None, format_rank_display("MASTER", None)
+
+    tier_idx = min(clamped // 400, len(_STANDARD_TIERS) - 1)
+    div_idx = min((clamped % 400) // 100, len(_DIVISIONS_ASC) - 1)
+    tier = _STANDARD_TIERS[tier_idx]
+    division = _DIVISIONS_ASC[div_idx]
+    return tier, division, format_rank_display(tier, division)
 
 
 @lru_cache(maxsize=1)
@@ -335,6 +386,94 @@ def compute_player_metrics(matches: list[MatchSummary]) -> PlayerMetrics:
         kill_participation=round(sum(m.kill_participation for m in matches) / n, 1),
         damage_per_min=round(sum(m.damage_per_min for m in matches) / n, 1),
         avg_kda=round((total_kills + total_assists) / max(total_deaths, 1), 2),
+        gold_per_min=round(sum(m.gold_per_min for m in matches) / n, 1),
+        control_wards_per_game=round(sum(m.control_wards for m in matches) / n, 2),
+        objective_damage_per_game=round(sum(m.objective_damage for m in matches) / n, 0),
+        turret_damage_per_game=round(sum(m.turret_damage for m in matches) / n, 0),
+        cs_at_10=round(sum(m.cs_at_10 for m in matches) / n, 1),
+        time_dead_pct=round(sum(m.time_dead_pct for m in matches) / n, 1),
+        epic_takedowns_per_game=round(sum(m.epic_takedowns for m in matches) / n, 2),
+    )
+
+
+def analyze_tilt_and_sessions(matches: list[MatchSummary]) -> TiltAnalysis:
+    """Group consecutive matches into ranked sessions and detect post-loss winrate drops."""
+    if not matches:
+        return TiltAnalysis(
+            sessions_detected=0,
+            avg_games_per_session=0.0,
+            winrate_after_win_pct=None,
+            winrate_after_loss_pct=None,
+            longest_loss_streak=0,
+            tilt_risk="bajo",
+            recommendation="Sin suficientes partidas para evaluar patrones de sesión.",
+        )
+
+    has_timestamps = all(m.game_creation > 0 for m in matches)
+    ordered = (
+        sorted(matches, key=lambda m: m.game_creation)
+        if has_timestamps
+        else list(reversed(matches))
+    )
+
+    sessions = 1
+    after_win: list[bool] = []
+    after_loss: list[bool] = []
+    current_loss_streak = 0
+    longest_loss_streak = 0
+
+    for idx, match in enumerate(ordered):
+        if not match.win:
+            current_loss_streak += 1
+            longest_loss_streak = max(longest_loss_streak, current_loss_streak)
+        else:
+            current_loss_streak = 0
+
+        if idx == 0:
+            continue
+
+        prev = ordered[idx - 1]
+        if has_timestamps:
+            gap_ms = match.game_creation - prev.game_creation
+            if gap_ms > 5_400_000:  # > 90 min between game starts = new session
+                sessions += 1
+        if prev.win:
+            after_win.append(match.win)
+        else:
+            after_loss.append(match.win)
+
+    wr_after_win = round((sum(after_win) / len(after_win)) * 100.0, 1) if after_win else None
+    wr_after_loss = round((sum(after_loss) / len(after_loss)) * 100.0, 1) if after_loss else None
+    avg_games = round(len(ordered) / max(sessions, 1), 1)
+
+    drop = (wr_after_win - wr_after_loss) if (wr_after_win is not None and wr_after_loss is not None) else 0.0
+    if longest_loss_streak >= 4 or (wr_after_loss is not None and wr_after_loss < 35.0 and drop >= 15.0):
+        risk = "alto"
+        rec = (
+            f"Riesgo alto de tilt: tras derrota tu WR baja a {wr_after_loss}% (racha máxima {longest_loss_streak}D). "
+            "Aplica la regla estricta de parar 20 min si pierdes 2 seguidas."
+        )
+    elif longest_loss_streak >= 3 or (drop >= 10.0 and avg_games >= 3.5):
+        risk = "moderado"
+        rec = (
+            f"Sesiones medias de {avg_games} partidas con señales moderadas tras derrota "
+            f"({wr_after_loss if wr_after_loss is not None else 'N/D'}% WR). Juega en bloques cortos de 3 rankeds."
+        )
+    else:
+        risk = "bajo"
+        rec = (
+            f"Buena estabilidad mental ({sessions} sesiones, media {avg_games} part./sesión). "
+            "Mantén bloques de 3-4 partidas para conservar frescura."
+        )
+
+    return TiltAnalysis(
+        sessions_detected=sessions,
+        avg_games_per_session=avg_games,
+        winrate_after_win_pct=wr_after_win,
+        winrate_after_loss_pct=wr_after_loss,
+        longest_loss_streak=longest_loss_streak,
+        tilt_risk=risk,  # type: ignore[arg-type]
+        recommendation=rec,
     )
 
 
