@@ -19,7 +19,11 @@ from backend.services.metrics_engine import (
     compare_against_benchmark,
     get_champion_archetype,
 )
-from backend.services.ml_predictor import is_ml_model_ready, predict_player_insights
+from backend.services.ml_predictor import (
+    clear_ml_cache,
+    is_ml_model_ready,
+    predict_player_insights,
+)
 from backend.services.montecarlo import run_comparative_montecarlo
 
 
@@ -222,3 +226,130 @@ async def test_expert_system_mode_uses_archetypes_and_costs_zero() -> None:
         montecarlo=mc,
         ml_insights=insights,
     ).source == "expert_ml"
+
+
+def test_jungle_profile_regression_no_saturation_or_bad_anchor() -> None:
+    """Real Jungle profile produces non-saturated ML counterfactuals and sane Expert tips."""
+    clear_ml_cache()
+    current_rank = RankInfo(
+        tier="GOLD",
+        division="II",
+        lp=50,
+        wins=53,
+        losses=47,
+        winrate_pct=53.2,
+        display_name="Oro II",
+        absolute_lp=1450,
+    )
+    target_rank = TargetRankOption(
+        tier="PLATINUM",
+        division="IV",
+        display_name="Platino IV",
+        absolute_lp=1600,
+    )
+    metrics = PlayerMetrics(
+        games_analyzed=20,
+        recent_winrate_pct=53.2,
+        cs_per_min=6.1,
+        deaths_per_game=7.0,
+        vision_score=38.2,
+        kill_participation=44.3,
+        damage_per_min=556.2,
+        avg_kda=2.1,
+        gold_per_min=395.0,
+        control_wards_per_game=6.95,
+        objective_damage_per_game=26490.0,
+        turret_damage_per_game=1600.0,
+        cs_at_10=62.6,
+        time_dead_pct=11.6,
+        epic_takedowns_per_game=3.1,
+    )
+    champs = [
+        ChampionStat(
+            champion_name="Wukong",
+            games=7,
+            wins=5,
+            losses=2,
+            winrate_pct=71.4,
+            avg_kda=3.09,
+            avg_cs_per_min=6.4,
+            avg_damage_per_min=600.0,
+        ),
+        ChampionStat(
+            champion_name="Xin Zhao",
+            games=3,
+            wins=1,
+            losses=2,
+            winrate_pct=33.3,
+            avg_kda=1.0,
+            avg_cs_per_min=5.8,
+            avg_damage_per_min=490.0,
+        ),
+        ChampionStat(
+            champion_name="Malphite",
+            games=2,
+            wins=0,
+            losses=2,
+            winrate_pct=0.0,
+            avg_kda=1.2,
+            avg_cs_per_min=5.5,
+            avg_damage_per_min=430.0,
+        ),
+        ChampionStat(
+            champion_name="Alistar",
+            games=1,
+            wins=1,
+            losses=0,
+            winrate_pct=100.0,
+            avg_kda=4.0,
+            avg_cs_per_min=1.2,
+            avg_damage_per_min=260.0,
+        ),
+    ]
+
+    radar, gaps = compare_against_benchmark(metrics, "PLATINUM", "JUNGLE")
+    insights = predict_player_insights(
+        metrics=metrics,
+        role="JUNGLE",
+        current_rank=current_rank,
+        radar_comparisons=radar,
+        matches=_build_matches_with_tilt(),
+    )
+    assert insights is not None
+    assert 30.0 <= insights.predicted_winrate_pct <= 70.0
+    assert insights.metric_impacts
+    assert all(imp.estimated_wr_gain_pct > 0.0 for imp in insights.metric_impacts)
+    assert 1.5 <= insights.combined_wr_gain_pct <= 8.0
+
+    mc = run_comparative_montecarlo(
+        1450,
+        1600,
+        0.532,
+        26,
+        24,
+        70,
+        seed=42,
+        wr_boost_pct=insights.combined_wr_gain_pct,
+        improved_label=f"Escenario ML (+{insights.combined_wr_gain_pct:g}% WR)",
+    )
+    assert "Escenario ML" in mc.improved_scenario.label
+    assert mc.improved_scenario.winrate_pct > mc.current_scenario.winrate_pct + 1.0
+
+    plan = build_expert_coach_plan(
+        role="JUNGLE",
+        current_rank=current_rank,
+        target_rank=target_rank,
+        deadline_days=70,
+        recent_metrics=metrics,
+        top_champions=champs,
+        priority_gaps=gaps,
+        montecarlo=mc,
+        ml_insights=insights,
+    )
+
+    tips_by_champ = {tip.champion_name: tip.tip for tip in plan.champion_tips}
+    assert "Wukong" in tips_by_champ["Malphite"]
+    assert "Alistar" not in tips_by_champ["Malphite"]
+    assert tips_by_champ["Wukong"].split(". ", 1)[1] != tips_by_champ["Xin Zhao"].split(". ", 1)[1]
+    assert not any("Compra al menos 2 Control Wards" in item for item in plan.weekly_focus)
+    assert not any(".." in item for item in plan.weekly_focus)

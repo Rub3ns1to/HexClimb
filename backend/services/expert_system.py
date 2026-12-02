@@ -34,6 +34,14 @@ _ARCHETYPE_TIPS_BY_ROLE: dict[tuple[str, Role], str] = {
     ("Support", "UTILITY"): "Sincroniza tus resets con tu jungla para colocar 2 Control Wards profundos 60 segundos antes de cada objetivo épico.",
 }
 
+_DISCIPLINE_TIPS_BY_ROLE: dict[Role, str] = {
+    "JUNGLE": "Evita forzar invasiones o peleas de río sin prioridad en las líneas cercanas; entra como segundo iniciador o tras verificar dónde está el soporte rival.",
+    "TOP": "No empujes más allá de mitad de calle sin visión del jungla enemigo y reserva tus herramientas de escape para tradear con seguridad.",
+    "MIDDLE": "Juega pegado al lado del mapa donde tengas visión de tu jungla y evita gastar tu habilidad de movilidad ofensivamente sin información.",
+    "BOTTOM": "Mantén distancia de amenazas de engage hasta que gasten su CC clave y prioriza sobrevivir en la pelea antes de perseguir bajas.",
+    "UTILITY": "No limpies arbustos profundos en solitario sin tu jungla cerca y guarda tus habilidades de control para proteger a tu carry principal.",
+}
+
 
 def _build_expert_gap_item(
     *,
@@ -219,11 +227,15 @@ def _build_expert_champion_tip(
 
     if (champ.avg_kda < 2.2 or champ.winrate_pct < 45.0) and "discipline_kda" not in used_angles:
         used_angles.add("discipline_kda")
+        discipline_rule = _DISCIPLINE_TIPS_BY_ROLE.get(
+            role,
+            "reduce riesgos innecesarios sin visión y juega alrededor de tus ventanas de definitiva.",
+        )
         return CoachChampionTip(
             champion_name=name,
             tip=(
                 f"Con {name} [{primary_arch}] ({champ.games} part., {champ.winrate_pct}% WR, {champ.avg_kda} KDA) "
-                f"estás asumiendo peleas desfavorables. {archetype_rule}"
+                f"estás asumiendo peleas desfavorables. {discipline_rule}"
             ),
         )
 
@@ -292,7 +304,11 @@ def build_expert_coach_plan(
     tier_key = target_rank.tier if target_rank.tier in benchmarks else "PLATINUM"
     role_bench = benchmarks[tier_key].get(role) or benchmarks[tier_key]["MIDDLE"]
 
-    anchor_champ = max(top_champions, key=lambda c: (c.winrate_pct, c.games), default=None)
+    anchor_champ = max(
+        top_champions,
+        key=lambda c: (c.games >= 3, c.wins, c.winrate_pct),
+        default=None,
+    )
     used_angles: set[str] = set()
     champion_tips = [
         _build_expert_champion_tip(
@@ -348,7 +364,7 @@ def build_expert_coach_plan(
             else ""
         )
         saved_text = (
-            f" Con +3% WR ({imp_mc.winrate_pct}%) ahorrarías {montecarlo.games_saved_p50} partidas."
+            f" Con {imp_mc.label} ({imp_mc.winrate_pct}%) ahorrarías {montecarlo.games_saved_p50} partidas."
             if montecarlo.games_saved_p50 is not None
             else ""
         )
@@ -368,17 +384,27 @@ def build_expert_coach_plan(
         )
 
     top_names = ", ".join(format_champion_name(c.champion_name) for c in top_champions[:2]) or role_label
+    cw_threshold = 3.0 if role == "UTILITY" else 1.5
+    if recent_metrics.control_wards_per_game < cw_threshold:
+        vision_focus = (
+            f"Compra al menos 2 Control Wards por partida (media actual: {recent_metrics.control_wards_per_game}) "
+            f"y céntrate en tu pool principal ({top_names})."
+        )
+    else:
+        vision_focus = (
+            f"Gran uso de Control Wards ({recent_metrics.control_wards_per_game}/part.): traduce esa ventaja de visión "
+            f"en objetivos seguros con tu pool principal ({top_names})."
+        )
+
+    clean_target_benchmark = gap_items[0].target_benchmark.rstrip(".") if gap_items else ""
     weekly_focus = [
-        f"Objetivo numérico prioritario: {gap_items[0].target_benchmark}." if gap_items else "Mantener consistencia en tu rol.",
+        f"Objetivo numérico prioritario: {clean_target_benchmark}." if clean_target_benchmark else "Mantener consistencia en tu rol.",
         (
             ml_insights.tilt_analysis.recommendation
             if ml_insights
             else f"Juega en bloques de 3 rankeds de {role_label} revisando errores al terminar."
         ),
-        (
-            f"Compra al menos 2 Control Wards por partida (media actual: {recent_metrics.control_wards_per_game}) "
-            f"y céntrate en tu pool principal ({top_names})."
-        ),
+        vision_focus,
     ]
 
     if model_label is None:

@@ -222,8 +222,10 @@ def run_comparative_montecarlo(
     deadline_days: int,
     n_simulations: int = 1000,
     seed: int | None = 42,
+    wr_boost_pct: float = 3.0,
+    improved_label: str | None = None,
 ) -> MonteCarloComparison:
-    """Run 1,000-trajectory Monte Carlo at current WR and at +3% WR."""
+    """Run 1,000-trajectory Monte Carlo at current WR and at improved WR (+wr_boost_pct)."""
     current = run_single_simulation(
         start_lp=start_lp,
         goal_lp=goal_lp,
@@ -236,8 +238,10 @@ def run_comparative_montecarlo(
         seed=seed,
     )
 
-    improved_wr = min(winrate + 0.03, 0.85)
+    boost_decimal = max(0.005, float(wr_boost_pct) / 100.0)
+    improved_wr = min(winrate + boost_decimal, 0.85)
     improved_seed = None if seed is None else seed + 1
+    target_label = improved_label or f"Escenario +{wr_boost_pct:g}% Winrate"
     improved = run_single_simulation(
         start_lp=start_lp,
         goal_lp=goal_lp,
@@ -245,7 +249,7 @@ def run_comparative_montecarlo(
         lp_gain=lp_gain,
         lp_loss=lp_loss,
         deadline_days=deadline_days,
-        label="Escenario +3% Winrate",
+        label=target_label,
         n_simulations=n_simulations,
         seed=improved_seed,
     )

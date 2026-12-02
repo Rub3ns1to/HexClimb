@@ -12,11 +12,12 @@ from typing import Any
 import joblib
 import numpy as np
 from sklearn.compose import ColumnTransformer
-from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
+from sklearn.ensemble import HistGradientBoostingRegressor
+from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, mean_absolute_error, r2_score, roc_auc_score
 from sklearn.model_selection import KFold, StratifiedKFold, cross_val_predict
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 from backend.config import BASE_DIR, DATA_DIR
 from backend.services.metrics_engine import LADDER_STEPS, ROLE_LABELS, load_benchmarks
@@ -24,6 +25,16 @@ from backend.services.metrics_engine import LADDER_STEPS, ROLE_LABELS, load_benc
 ARTIFACTS_DIR = Path(__file__).resolve().parent / "artifacts"
 
 FEATURE_ROLE = ["role"]
+WIN_NUMERIC_FEATURES = [
+    "absolute_lp",
+    "cs_per_min",
+    "deaths_per_game",
+    "vision_score",
+    "kill_participation",
+    "damage_per_min",
+    "control_wards",
+    "cs_at_10",
+]
 NUMERIC_FEATURES = [
     "cs_per_min",
     "deaths_per_game",
@@ -75,7 +86,8 @@ ROLE_MACRO_DEFAULTS: dict[str, dict[str, float]] = {
 }
 
 
-def _build_preprocessor() -> ColumnTransformer:
+def _build_preprocessor(numeric_cols: list[str], *, scale_numeric: bool = False) -> ColumnTransformer:
+    num_transformer: Any = StandardScaler() if scale_numeric else "passthrough"
     return ColumnTransformer(
         transformers=[
             (
@@ -87,20 +99,27 @@ def _build_preprocessor() -> ColumnTransformer:
                 ),
                 [0],
             ),
-            ("num", "passthrough", list(range(1, 1 + len(NUMERIC_FEATURES)))),
+            ("num", num_transformer, list(range(1, 1 + len(numeric_cols)))),
         ]
     )
 
 
-def _rows_to_arrays(rows: list[dict[str, Any]]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    x_rows: list[list[Any]] = []
+def _rows_to_arrays(rows: list[dict[str, Any]]) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    x_win_rows: list[list[Any]] = []
+    x_elo_rows: list[list[Any]] = []
     y_win: list[int] = []
     y_lp: list[float] = []
     for row in rows:
-        x_rows.append([row["role"]] + [float(row[col]) for col in NUMERIC_FEATURES])
+        x_win_rows.append([row["role"]] + [float(row[col]) for col in WIN_NUMERIC_FEATURES])
+        x_elo_rows.append([row["role"]] + [float(row[col]) for col in NUMERIC_FEATURES])
         y_win.append(int(row["win"]))
         y_lp.append(float(row["absolute_lp"]))
-    return np.array(x_rows, dtype=object), np.array(y_win, dtype=np.int32), np.array(y_lp, dtype=np.float64)
+    return (
+        np.array(x_win_rows, dtype=object),
+        np.array(x_elo_rows, dtype=object),
+        np.array(y_win, dtype=np.int32),
+        np.array(y_lp, dtype=np.float64),
+    )
 
 
 def generate_bootstrap_rows(samples_per_cell: int = 130, seed: int = 42) -> list[dict[str, Any]]:
@@ -132,14 +151,14 @@ def generate_bootstrap_rows(samples_per_cell: int = 130, seed: int = 42) -> list
                 kp_val = float(np.clip(bench["kill_participation"] + z_kp, 15.0, 92.0))
                 dpm_val = max(160.0, bench["damage_per_min"] + z_dpm)
 
-                # Linear performance score around peer benchmark determines win probability
-                perf_logit = (
-                    (0.0 if role == "UTILITY" else (cs_val - bench["cs_per_min"]) * 0.42)
-                    - (deaths_val - bench["deaths_per_game"]) * 0.46
-                    + (vision_val - bench["vision_score"]) * (0.045 if role == "UTILITY" else 0.065)
-                    + (kp_val - bench["kill_participation"]) * 0.04
-                    + (dpm_val - bench["damage_per_min"]) * 0.0042
-                    + float(rng.normal(0.0, 0.35))
+                # Calibrated performance score around peer benchmark (Bernoulli draw supplies match noise)
+                vision_delta = np.clip(vision_val - bench["vision_score"], -10.0, 12.0)
+                perf_logit = 1.50 * (
+                    (0.0 if role == "UTILITY" else (cs_val - bench["cs_per_min"]) * 0.30)
+                    - (deaths_val - bench["deaths_per_game"]) * 0.36
+                    + vision_delta * (0.025 if role == "UTILITY" else 0.032)
+                    + (kp_val - bench["kill_participation"]) * 0.028
+                    + (dpm_val - bench["damage_per_min"]) * 0.0030
                 )
                 win_prob = 1.0 / (1.0 + np.exp(-perf_logit))
                 win_label = int(rng.random() < win_prob)
@@ -288,17 +307,16 @@ def train_and_save(
         real_matches_count = 0
         source_label = "bootstrap_benchmarks"
 
-    x_arr, y_win, y_lp = _rows_to_arrays(rows)
+    x_win_arr, x_elo_arr, y_win, y_lp = _rows_to_arrays(rows)
 
     win_pipeline = Pipeline(
         [
-            ("pre", _build_preprocessor()),
+            ("pre", _build_preprocessor(WIN_NUMERIC_FEATURES, scale_numeric=True)),
             (
                 "clf",
-                HistGradientBoostingClassifier(
-                    max_iter=150,
-                    max_depth=5,
-                    learning_rate=0.08,
+                LogisticRegression(
+                    C=0.5,
+                    max_iter=1000,
                     random_state=42,
                 ),
             ),
@@ -306,7 +324,7 @@ def train_and_save(
     )
     elo_pipeline = Pipeline(
         [
-            ("pre", _build_preprocessor()),
+            ("pre", _build_preprocessor(NUMERIC_FEATURES, scale_numeric=False)),
             (
                 "reg",
                 HistGradientBoostingRegressor(
@@ -320,17 +338,17 @@ def train_and_save(
     )
 
     skf = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
-    oof_probs = cross_val_predict(win_pipeline, x_arr, y_win, cv=skf, method="predict_proba")[:, 1]
+    oof_probs = cross_val_predict(win_pipeline, x_win_arr, y_win, cv=skf, method="predict_proba")[:, 1]
     win_auc = round(float(roc_auc_score(y_win, oof_probs)), 3)
     win_acc = round(float(accuracy_score(y_win, (oof_probs >= 0.5).astype(int))), 3)
 
     kf = KFold(n_splits=5, shuffle=True, random_state=42)
-    oof_lp = cross_val_predict(elo_pipeline, x_arr, y_lp, cv=kf)
+    oof_lp = cross_val_predict(elo_pipeline, x_elo_arr, y_lp, cv=kf)
     elo_mae = round(float(mean_absolute_error(y_lp, oof_lp)), 1)
     elo_r2 = round(float(r2_score(y_lp, oof_lp)), 3)
 
-    win_pipeline.fit(x_arr, y_win)
-    elo_pipeline.fit(x_arr, y_lp)
+    win_pipeline.fit(x_win_arr, y_win)
+    elo_pipeline.fit(x_elo_arr, y_lp)
 
     joblib.dump(win_pipeline, out_dir / "win_predictor.joblib")
     joblib.dump(elo_pipeline, out_dir / "elo_estimator.joblib")

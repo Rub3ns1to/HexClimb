@@ -108,7 +108,7 @@ export function updateSystemStatus(health) {
     dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
     if (health.coach_mode === 'expert') {
       text.textContent = health.ml_model_ready
-        ? 'Riot API + ML & Experto (0 €)'
+        ? 'Riot API · ML & Experto'
         : 'Riot API lista · Experto local';
     } else {
       text.textContent = health.openrouter_configured
@@ -406,7 +406,7 @@ export function renderDashboard(analysis, { onEditGoal, onNewSearch }) {
     <div class="glass-card rounded-2xl p-5 space-y-4 border border-emerald-500/30">
       <div class="flex items-start justify-between gap-2">
         <div>
-          <p class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold">Escenario +3% Winrate</p>
+          <p class="text-[11px] uppercase tracking-wider text-emerald-400 font-semibold">${escapeHtml(imp.label)}</p>
           <h3 class="font-display text-xl font-bold text-white">${escapeHtml(imp.winrate_pct)}% Winrate</h3>
         </div>
         ${
@@ -604,7 +604,7 @@ export function renderDashboard(analysis, { onEditGoal, onNewSearch }) {
           <div class="space-y-2">${impactsHtml}</div>
         </div>
         <div class="text-[11px] text-[#a09b8c] pt-2 border-t border-[#1e2f47]">
-          Simula el cambio de probabilidad de victoria en <code>HistGradientBoosting</code> al igualar cada métrica al rango objetivo.
+          Simula el cambio de probabilidad de victoria en modelo ML calibrado (<code>LogisticRegression</code>) al igualar cada métrica al rango objetivo.
         </div>
       </div>
 
@@ -647,7 +647,7 @@ export function renderDashboard(analysis, { onEditGoal, onNewSearch }) {
     coach.source === 'openrouter'
       ? `<span class="px-3 py-1 rounded-full bg-[#0ac8b9]/15 border border-[#0ac8b9]/45 text-[#a8fff8] text-xs font-semibold">Coach IA · OpenRouter (${escapeHtml(coach.model_used)})</span>`
       : coach.source === 'expert_ml'
-        ? `<span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/45 text-emerald-200 text-xs font-semibold">Sistema Experto + ML (0 €) · ${escapeHtml(coach.model_used)}</span>`
+        ? `<span class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/45 text-emerald-200 text-xs font-semibold">Sistema Experto + ML · ${escapeHtml(coach.model_used)}</span>`
         : `<span class="px-3 py-1 rounded-full bg-[#c89b3c]/15 border border-[#c89b3c]/45 text-[#f0e6d2] text-xs font-semibold">${escapeHtml(coach.model_used)}</span>`;
 
   document.getElementById('coach-section').innerHTML = `

@@ -264,6 +264,21 @@ async def analyze_climb_plan(payload: AnalyzeRequest, request: Request) -> Analy
         role=payload.role,
     )
 
+    ml_insights = predict_player_insights(
+        metrics=recent_metrics,
+        role=payload.role,
+        current_rank=current_rank,
+        radar_comparisons=radar_comparisons,
+        matches=valid_matches,
+    )
+
+    if ml_insights and ml_insights.combined_wr_gain_pct >= 1.0:
+        wr_boost = round(min(ml_insights.combined_wr_gain_pct, 8.0), 1)
+        improved_label = f"Escenario ML (+{wr_boost:g}% WR)"
+    else:
+        wr_boost = 3.0
+        improved_label = "Escenario +3% Winrate"
+
     montecarlo = run_comparative_montecarlo(
         start_lp=current_rank.absolute_lp,
         goal_lp=target_rank.absolute_lp,
@@ -273,14 +288,8 @@ async def analyze_climb_plan(payload: AnalyzeRequest, request: Request) -> Analy
         deadline_days=deadline_days,
         n_simulations=1000,
         seed=42,
-    )
-
-    ml_insights = predict_player_insights(
-        metrics=recent_metrics,
-        role=payload.role,
-        current_rank=current_rank,
-        radar_comparisons=radar_comparisons,
-        matches=valid_matches,
+        wr_boost_pct=wr_boost,
+        improved_label=improved_label,
     )
 
     coach_plan = await generate_coach_plan(

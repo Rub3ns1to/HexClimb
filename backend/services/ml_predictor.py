@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -27,6 +28,20 @@ from backend.services.metrics_engine import (
 )
 
 ARTIFACTS_DIR = BASE_DIR / "ml" / "artifacts"
+
+SUSTAINED_WR_TEMPERATURE = 0.45
+CAUSAL_SHRINKAGE = 0.28
+
+WIN_NUMERIC_FEATURES = [
+    "absolute_lp",
+    "cs_per_min",
+    "deaths_per_game",
+    "vision_score",
+    "kill_participation",
+    "damage_per_min",
+    "control_wards",
+    "cs_at_10",
+]
 
 NUMERIC_FEATURES = [
     "cs_per_min",
@@ -77,9 +92,10 @@ def clear_ml_cache() -> None:
     _load_artifacts.cache_clear()
 
 
-def _metrics_to_feature_dict(metrics: PlayerMetrics, role: Role) -> dict[str, float]:
+def _metrics_to_feature_dict(metrics: PlayerMetrics, role: Role, absolute_lp: float) -> dict[str, float]:
     defaults = ROLE_MACRO_DEFAULTS.get(role, ROLE_MACRO_DEFAULTS["MIDDLE"])
-    return {
+    raw = {
+        "absolute_lp": float(absolute_lp),
         "cs_per_min": float(metrics.cs_per_min),
         "deaths_per_game": float(metrics.deaths_per_game),
         "vision_score": float(metrics.vision_score),
@@ -93,11 +109,35 @@ def _metrics_to_feature_dict(metrics: PlayerMetrics, role: Role) -> dict[str, fl
         "time_dead_pct": float(metrics.time_dead_pct) if metrics.time_dead_pct > 0 else defaults["time_dead_pct"],
         "epic_takedowns": float(metrics.epic_takedowns_per_game) if metrics.epic_takedowns_per_game > 0 else defaults["epic_takedowns"],
     }
+    winsorized = _winsorize_features(raw, role)
+    winsorized["absolute_lp"] = float(absolute_lp)
+    return winsorized
 
 
-def _to_model_array(role: Role, feat_dict: dict[str, float]) -> np.ndarray:
+def _winsorize_features(feats: dict[str, float], role: Role) -> dict[str, float]:
+    """Clamp extreme macro outliers before model inference so single spikes don't saturate predictions."""
+    clipped = dict(feats)
+    clipped["control_wards"] = min(clipped["control_wards"], 5.0 if role == "UTILITY" else 4.0)
+    clipped["vision_score"] = min(clipped["vision_score"], 78.0 if role == "UTILITY" else 35.0)
+    clipped["objective_damage"] = min(clipped["objective_damage"], 22000.0)
+    return clipped
+
+
+def _to_win_array(role: Role, feat_dict: dict[str, float]) -> np.ndarray:
+    row = [role] + [feat_dict[col] for col in WIN_NUMERIC_FEATURES]
+    return np.array([row], dtype=object)
+
+
+def _to_elo_array(role: Role, feat_dict: dict[str, float]) -> np.ndarray:
     row = [role] + [feat_dict[col] for col in NUMERIC_FEATURES]
     return np.array([row], dtype=object)
+
+
+def _to_sustained_winrate(match_prob: float) -> float:
+    """Temperature-scale single-match win probability into expected sustained 20-game winrate."""
+    p = min(max(match_prob, 1e-4), 1.0 - 1e-4)
+    logit = math.log(p / (1.0 - p))
+    return 1.0 / (1.0 + math.exp(-(logit * SUSTAINED_WR_TEMPERATURE)))
 
 
 def predict_player_insights(
@@ -115,11 +155,11 @@ def predict_player_insights(
         return None
 
     win_model, elo_model, raw_card = _load_artifacts(str(target_dir.resolve()))
-    base_feats = _metrics_to_feature_dict(metrics, role)
-    x_base = _to_model_array(role, base_feats)
+    base_feats = _metrics_to_feature_dict(metrics, role, float(current_rank.absolute_lp))
 
-    prob_base = float(win_model.predict_proba(x_base)[0, 1])
-    pred_lp = int(round(float(elo_model.predict(x_base)[0])))
+    prob_base = float(win_model.predict_proba(_to_win_array(role, base_feats))[0, 1])
+    wr_base = _to_sustained_winrate(prob_base)
+    pred_lp = int(round(float(elo_model.predict(_to_elo_array(role, base_feats))[0])))
     pred_lp = max(0, min(3500, pred_lp))
 
     eq_tier, eq_div, eq_display = absolute_lp_to_rank(pred_lp)
@@ -140,8 +180,9 @@ def predict_player_insights(
         cf_feats[comp.metric_key] = float(comp.benchmark_value)
         combined_feats[comp.metric_key] = float(comp.benchmark_value)
 
-        prob_cf = float(win_model.predict_proba(_to_model_array(role, cf_feats))[0, 1])
-        gain_pct = max(0.0, round((prob_cf - prob_base) * 100.0, 2))
+        prob_cf = float(win_model.predict_proba(_to_win_array(role, cf_feats))[0, 1])
+        wr_cf = _to_sustained_winrate(prob_cf)
+        gain_pct = max(0.0, round((wr_cf - wr_base) * 100.0 * CAUSAL_SHRINKAGE, 1))
         metric_impacts.append(
             MLMetricImpact(
                 metric_key=comp.metric_key,
@@ -154,8 +195,9 @@ def predict_player_insights(
 
     metric_impacts.sort(key=lambda item: item.estimated_wr_gain_pct, reverse=True)
 
-    prob_combined = float(win_model.predict_proba(_to_model_array(role, combined_feats))[0, 1])
-    combined_gain = max(0.0, round((prob_combined - prob_base) * 100.0, 1))
+    prob_combined = float(win_model.predict_proba(_to_win_array(role, combined_feats))[0, 1])
+    wr_combined = _to_sustained_winrate(prob_combined)
+    combined_gain = max(0.0, round((wr_combined - wr_base) * 100.0 * CAUSAL_SHRINKAGE, 1))
     if combined_gain == 0.0 and metric_impacts:
         combined_gain = round(sum(item.estimated_wr_gain_pct for item in metric_impacts[:3]), 1)
 
@@ -167,7 +209,7 @@ def predict_player_insights(
         equivalent_rank_display=eq_display,
         equivalent_lp=pred_lp,
         lp_delta_vs_current=lp_delta,
-        predicted_winrate_pct=round(prob_base * 100.0, 1),
+        predicted_winrate_pct=round(wr_base * 100.0, 1),
         combined_wr_gain_pct=combined_gain,
         metric_impacts=metric_impacts,
         tilt_analysis=tilt,
