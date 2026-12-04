@@ -30,7 +30,7 @@ from backend.services.metrics_engine import (
 ARTIFACTS_DIR = BASE_DIR / "ml" / "artifacts"
 
 SUSTAINED_WR_TEMPERATURE = 0.45
-CAUSAL_SHRINKAGE = 0.28
+CAUSAL_SHRINKAGE = 0.38
 
 WIN_NUMERIC_FEATURES = [
     "absolute_lp",
@@ -39,8 +39,6 @@ WIN_NUMERIC_FEATURES = [
     "vision_score",
     "kill_participation",
     "damage_per_min",
-    "control_wards",
-    "cs_at_10",
 ]
 
 NUMERIC_FEATURES = [
@@ -182,7 +180,8 @@ def predict_player_insights(
 
         prob_cf = float(win_model.predict_proba(_to_win_array(role, cf_feats))[0, 1])
         wr_cf = _to_sustained_winrate(prob_cf)
-        gain_pct = max(0.0, round((wr_cf - wr_base) * 100.0 * CAUSAL_SHRINKAGE, 1))
+        raw_gain = (wr_cf - wr_base) * 100.0 * CAUSAL_SHRINKAGE
+        gain_pct = max(0.1, round(raw_gain, 1)) if raw_gain >= 0.02 else 0.0
         metric_impacts.append(
             MLMetricImpact(
                 metric_key=comp.metric_key,

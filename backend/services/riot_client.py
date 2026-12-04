@@ -193,6 +193,7 @@ def _extract_participant_features(
 
     return {
         "match_id": match_id,
+        "team_id": int(target_p.get("teamId", 0)),
         "champion_name": str(target_p.get("championName", "Unknown")),
         "role": role,
         "win": bool(target_p.get("win", False)),
@@ -249,6 +250,32 @@ def parse_match_for_puuid(match_payload: dict[str, Any], puuid: str) -> dict[str
         match_id=match_id,
         game_creation=game_creation,
     )
+
+
+def parse_all_match_summaries(match_payload: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Extract normalized MatchSummary dicts for every participant puuid in a Match-V5 JSON."""
+    metadata = match_payload.get("metadata", {})
+    info = match_payload.get("info", {})
+    match_id = str(metadata.get("matchId", ""))
+    participants = info.get("participants", [])
+    duration_sec = int(info.get("gameDuration", 0))
+    if duration_sec > 100000:
+        duration_sec = duration_sec // 1000
+    game_creation = int(info.get("gameCreation", 0))
+
+    summaries: dict[str, dict[str, Any]] = {}
+    for participant in participants:
+        p_puuid = participant.get("puuid")
+        if not p_puuid:
+            continue
+        summaries[str(p_puuid)] = _extract_participant_features(
+            target_p=participant,
+            participants=participants,
+            duration_sec=duration_sec,
+            match_id=match_id,
+            game_creation=game_creation,
+        )
+    return summaries
 
 
 def parse_all_participants_for_ml(
@@ -509,10 +536,12 @@ class RiotClient:
                         f"matches/{quote(str(match_id))}"
                     )
                     raw_match = await self._request_json(client, match_url)
-                    parsed = parse_match_for_puuid(raw_match, puuid)
+                    all_summaries = parse_all_match_summaries(raw_match)
+                    for p_puuid, summary in all_summaries.items():
+                        self.cache_db.set_match(f"match_v2:{match_id}:{p_puuid}", summary)
+                    parsed = all_summaries.get(puuid)
                     if parsed is None:
                         continue
-                    self.cache_db.set_match(cache_match_key, parsed)
                     cached_match = parsed
 
                 if not cached_match.get("is_remake", False) and int(cached_match.get("game_duration_sec", 0)) >= 300:

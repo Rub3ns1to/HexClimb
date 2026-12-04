@@ -67,3 +67,32 @@ export async function analyzeGoal(payload) {
     body: JSON.stringify(payload),
   });
 }
+
+export async function fetchDemoDuo() {
+  return requestJson('/api/duo/demo');
+}
+
+export async function lookupDuo({ playerA, playerB }) {
+  return requestJson('/api/duo/lookup', {
+    method: 'POST',
+    body: JSON.stringify({
+      player_a: {
+        game_name: playerA.gameName,
+        tag_line: playerA.tagLine,
+        region: playerA.region,
+      },
+      player_b: {
+        game_name: playerB.gameName,
+        tag_line: playerB.tagLine,
+        region: playerB.region,
+      },
+    }),
+  });
+}
+
+export async function analyzeDuo(payload) {
+  return requestJson('/api/duo/analyze', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}

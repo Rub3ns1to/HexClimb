@@ -2,7 +2,12 @@
  * Safe DOM rendering helpers for the 3 SPA screens.
  */
 
-import { renderMonteCarloChart, renderRadarChart } from './charts.js';
+import {
+  renderDuoMonteCarloChart,
+  renderDuoRadarChart,
+  renderMonteCarloChart,
+  renderRadarChart,
+} from './charts.js';
 
 const TIER_STYLES = {
   UNRANKED: 'text-slate-300 border-slate-600 bg-slate-800/70',
@@ -124,14 +129,34 @@ export function updateSystemStatus(health) {
 }
 
 export function populateRegionsSelect(regions) {
-  const select = document.getElementById('input-region');
-  select.innerHTML = '';
-  for (const region of regions) {
-    const opt = document.createElement('option');
-    opt.value = region.code;
-    opt.textContent = region.label;
-    select.appendChild(opt);
+  const selectIds = ['input-region', 'duo-a-region', 'duo-b-region'];
+  for (const id of selectIds) {
+    const select = document.getElementById(id);
+    if (!select) continue;
+    select.innerHTML = '';
+    for (const region of regions) {
+      const opt = document.createElement('option');
+      opt.value = region.code;
+      opt.textContent = region.label;
+      select.appendChild(opt);
+    }
   }
+}
+
+export function setSearchMode(mode) {
+  const soloBtn = document.getElementById('tab-mode-solo');
+  const duoBtn = document.getElementById('tab-mode-duo');
+  const soloForm = document.getElementById('lookup-form');
+  const duoForm = document.getElementById('duo-lookup-form');
+
+  const isDuo = mode === 'duo';
+  soloForm.classList.toggle('hidden', isDuo);
+  duoForm.classList.toggle('hidden', !isDuo);
+
+  const activeCls = 'rounded-lg px-4 py-2.5 text-xs sm:text-sm font-bold bg-[#0ac8b9]/20 border border-[#0ac8b9]/70 text-[#a8fff8] transition cursor-pointer';
+  const idleCls = 'rounded-lg px-4 py-2.5 text-xs sm:text-sm font-semibold text-[#a09b8c] hover:text-[#f0e6d2] border border-transparent transition cursor-pointer';
+  soloBtn.className = isDuo ? idleCls : activeCls;
+  duoBtn.className = isDuo ? activeCls : idleCls;
 }
 
 export function showScreen(screenName) {
@@ -139,13 +164,15 @@ export function showScreen(screenName) {
     search: document.getElementById('screen-search'),
     goal: document.getElementById('screen-goal'),
     dashboard: document.getElementById('screen-dashboard'),
+    'duo-goal': document.getElementById('screen-duo-goal'),
+    'duo-dashboard': document.getElementById('screen-duo-dashboard'),
   };
 
   Object.entries(screens).forEach(([name, el]) => {
-    el.classList.toggle('hidden', name !== screenName);
+    if (el) el.classList.toggle('hidden', name !== screenName);
   });
 
-  const stepOrder = { search: 1, goal: 2, dashboard: 3 };
+  const stepOrder = { search: 1, goal: 2, 'duo-goal': 2, dashboard: 3, 'duo-dashboard': 3 };
   const currentStep = stepOrder[screenName] || 1;
   [1, 2, 3].forEach((idx) => {
     const pill = document.getElementById(`step-pill-${idx}`);
@@ -732,6 +759,416 @@ export function renderDashboard(analysis, { onEditGoal, onNewSearch }) {
             )
             .join('')}
         </ul>
+      </div>
+    </div>
+  `;
+}
+
+function renderRoleGridInto(containerId, player, selectedRole, onRoleChange) {
+  const grid = document.getElementById(containerId);
+  grid.innerHTML = '';
+  for (const role of ROLE_OPTIONS) {
+    const count = (player.role_counts && player.role_counts[role.code]) || 0;
+    const isDetected = player.detected_role === role.code;
+    const isSelected = selectedRole === role.code;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = isSelected
+      ? 'rounded-xl border border-[#0ac8b9] bg-[#0ac8b9]/15 px-2.5 py-2 text-left transition cursor-pointer'
+      : 'rounded-xl border border-[#1e2f47] bg-[#040c18] hover:border-[#785a28] px-2.5 py-2 text-left transition cursor-pointer';
+
+    btn.innerHTML = `
+      <div class="text-xs font-bold ${isSelected ? 'text-[#a8fff8]' : 'text-[#f0e6d2]'}">${escapeHtml(role.label)}</div>
+      <div class="text-[10px] ${isSelected ? 'text-[#0ac8b9]' : 'text-[#a09b8c]'} mt-0.5">
+        ${count} part.${isDetected ? ' · Auto' : ''}
+      </div>
+    `;
+    btn.addEventListener('click', () => onRoleChange(role.code));
+    grid.appendChild(btn);
+  }
+}
+
+export function renderDuoRoles(duoSummary, roleA, roleB, onRoleAChange, onRoleBChange) {
+  renderRoleGridInto('duo-role-a-grid', duoSummary.player_a, roleA, onRoleAChange);
+  renderRoleGridInto('duo-role-b-grid', duoSummary.player_b, roleB, onRoleBChange);
+}
+
+function buildDuoSnapshotCard(player, tagLabel, accentColor) {
+  const rankBadge = TIER_STYLES[player.current_rank.tier] || TIER_STYLES.UNRANKED;
+  const seasonGames = player.current_rank.wins + player.current_rank.losses;
+  const champsPreview = (player.top_champions || [])
+    .slice(0, 3)
+    .map((c) => `${escapeHtml(c.champion_name)} (${c.games}p · ${c.winrate_pct}%)`)
+    .join(' · ');
+
+  return `
+    <div class="glass-card rounded-2xl p-5 space-y-3 border-t-2" style="border-top-color: ${accentColor}">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider" style="color: ${accentColor}">${escapeHtml(tagLabel)}</span>
+          <h3 class="font-display text-xl font-bold text-[#f0e6d2]">
+            ${escapeHtml(player.game_name)} <span class="text-sm font-normal text-[#a09b8c]">#${escapeHtml(player.tag_line)}</span>
+          </h3>
+          <p class="text-[11px] text-[#a09b8c]">${escapeHtml(player.region_label)} · Nivel ${player.summoner_level}</p>
+        </div>
+        <span class="inline-flex items-center px-3 py-1 rounded-full border text-xs font-bold ${rankBadge}">
+          ${escapeHtml(player.current_rank.display_name)} (${player.current_rank.lp} LP)
+        </span>
+      </div>
+      <div class="grid grid-cols-3 gap-2 text-center">
+        <div class="rounded-lg bg-[#040c18] border border-[#1e2f47] py-2">
+          <div class="text-[10px] text-[#a09b8c]">Winrate</div>
+          <div class="text-sm font-bold text-[#f0e6d2]">${seasonGames > 0 ? player.current_rank.winrate_pct : player.recent_metrics.recent_winrate_pct}%</div>
+        </div>
+        <div class="rounded-lg bg-[#040c18] border border-[#1e2f47] py-2">
+          <div class="text-[10px] text-[#a09b8c]">KDA medio</div>
+          <div class="text-sm font-bold text-[#0ac8b9]">${player.recent_metrics.avg_kda}</div>
+        </div>
+        <div class="rounded-lg bg-[#040c18] border border-[#1e2f47] py-2">
+          <div class="text-[10px] text-[#a09b8c]">Partidas</div>
+          <div class="text-sm font-bold text-[#c89b3c]">${player.recent_metrics.games_analyzed} rec.</div>
+        </div>
+      </div>
+      <div class="text-[11px] text-[#a09b8c] truncate">
+        Pool: <span class="text-[#f0e6d2]">${champsPreview || 'Sin muestra suficiente'}</span>
+      </div>
+    </div>
+  `;
+}
+
+export function renderDuoGoalScreen(duoSummary, roleA, roleB, onRoleAChange, onRoleBChange) {
+  const banner = document.getElementById('duo-eligibility-banner');
+  banner.className = duoSummary.duo_eligible
+    ? 'rounded-xl border border-emerald-500/45 bg-emerald-950/35 text-emerald-100 p-4 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2'
+    : 'rounded-xl border border-amber-500/45 bg-amber-950/35 text-amber-100 p-4 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-2';
+
+  banner.innerHTML = `
+    <div>
+      <span class="font-bold">${duoSummary.duo_eligible ? '✓ DuoQ habilitado' : '⚖️ Comparativa 1vs1 activa'}:</span>
+      <span>${escapeHtml(duoSummary.duo_eligibility_note)}</span>
+    </div>
+    <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#010a13]/70 border border-[#1e2f47]">
+      ${duoSummary.shared_games_preview} partidas compartidas detectadas (últimas 20)
+    </span>
+  `;
+
+  document.getElementById('duo-snapshot-cards').innerHTML =
+    buildDuoSnapshotCard(duoSummary.player_a, 'Jugador A', '#0ac8b9') +
+    buildDuoSnapshotCard(duoSummary.player_b, 'Jugador B', '#c89b3c');
+
+  renderDuoRoles(duoSummary, roleA, roleB, onRoleAChange, onRoleBChange);
+
+  const select = document.getElementById('select-duo-target-rank');
+  select.innerHTML = '';
+  const targets = duoSummary.common_available_targets || [];
+  let defaultIdx = 0;
+  const maxFloorLp = Math.max(duoSummary.player_a.current_rank.absolute_lp, duoSummary.player_b.current_rank.absolute_lp);
+  const preferredIdx = targets.findIndex((opt) => opt.absolute_lp >= maxFloorLp + 200);
+  if (preferredIdx >= 0) defaultIdx = preferredIdx;
+
+  targets.forEach((opt, idx) => {
+    const el = document.createElement('option');
+    el.value = `${opt.tier}|${opt.division || ''}`;
+    el.textContent = opt.display_name;
+    if (idx === defaultIdx) el.selected = true;
+    select.appendChild(el);
+  });
+
+  document.getElementById('input-duo-lp-gain-a').value = duoSummary.player_a.estimated_lp_gain;
+  document.getElementById('input-duo-lp-loss-a').value = duoSummary.player_a.estimated_lp_loss;
+  document.getElementById('input-duo-lp-gain-b').value = duoSummary.player_b.estimated_lp_gain;
+  document.getElementById('input-duo-lp-loss-b').value = duoSummary.player_b.estimated_lp_loss;
+}
+
+export function renderDuoDashboard(data, { onEditGoal, onNewSearch }) {
+  const { player_a: pA, player_b: pB, synergy, montecarlo: mc, coach_plan: coach } = data;
+  const timeUnitText =
+    data.timeframe_unit === 'weeks'
+      ? `${data.timeframe_value} ${data.timeframe_value === 1 ? 'semana' : 'semanas'}`
+      : `${data.timeframe_value} ${data.timeframe_value === 1 ? 'mes' : 'meses'}`;
+
+  document.getElementById('duo-dashboard-header').innerHTML = `
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="space-y-1.5">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="px-2.5 py-0.5 rounded-full font-semibold ${data.duo_eligible ? 'bg-emerald-500/15 border border-emerald-400/40 text-emerald-300' : 'bg-amber-500/15 border border-amber-400/40 text-amber-300'}">
+            ${data.duo_eligible ? 'Modo DuoQ' : 'Comparador 1vs1'}
+          </span>
+          <span class="text-[#a09b8c]">${escapeHtml(synergy.role_pair_label)} · Plazo ${escapeHtml(timeUnitText)} (${data.deadline_days} días)</span>
+        </div>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-[#f0e6d2]">
+          <span class="text-[#0ac8b9]">${escapeHtml(pA.player_name)}</span>
+          <span class="text-[#785a28] mx-1">&amp;</span>
+          <span class="text-[#c89b3c]">${escapeHtml(pB.player_name)}</span>
+          <span class="text-[#a09b8c] font-normal mx-1.5">→</span>
+          <span class="text-[#f0e6d2]">${escapeHtml(data.target_rank.display_name)}</span>
+        </h2>
+        <p class="text-xs text-[#a09b8c]">
+          ${escapeHtml(pA.player_name)} (${escapeHtml(pA.current_rank.display_name)}, ${escapeHtml(pA.role_label)}) ·
+          ${escapeHtml(pB.player_name)} (${escapeHtml(pB.current_rank.display_name)}, ${escapeHtml(pB.role_label)})
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2.5">
+        <button id="btn-duo-edit-goal" type="button" class="rounded-xl border border-[#785a28]/65 hover:border-[#c89b3c] bg-[#091428] px-4 py-2 text-xs font-semibold text-[#f0e6d2] transition cursor-pointer">
+          Ajustar roles / objetivo
+        </button>
+        <button id="btn-duo-new-search" type="button" class="rounded-xl hextech-btn-cyan px-4 py-2 text-xs font-semibold transition cursor-pointer">
+          Nuevo análisis
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('btn-duo-edit-goal').addEventListener('click', onEditGoal);
+  document.getElementById('btn-duo-new-search').addEventListener('click', onNewSearch);
+
+  const liftBadge = (label, lift, soloWr) => {
+    if (lift === null || soloWr === null) return `<span class="text-xs text-[#a09b8c]">${escapeHtml(label)}: sin muestra solo</span>`;
+    const cls = lift >= 0 ? 'text-emerald-300' : 'text-rose-300';
+    const sign = lift >= 0 ? '+' : '';
+    return `<span class="text-xs">${escapeHtml(label)}: <strong class="${cls}">${sign}${lift}%</strong> vs ${soloWr}% solo</span>`;
+  };
+
+  document.getElementById('duo-synergy-section').innerHTML = `
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-[#0ac8b9]">
+            ${synergy.synergy_basis === 'empirical' ? 'Sinergia Empírica (Partidas juntos)' : 'Sinergia Potencial (1vs1)'}
+          </span>
+          <span class="text-xs px-2.5 py-0.5 rounded-full bg-[#091428] border border-[#c89b3c]/50 text-[#c89b3c] font-bold">
+            ${synergy.synergy_score} / 100
+          </span>
+        </div>
+        <div class="flex items-baseline gap-3">
+          <div class="font-display text-3xl font-bold text-[#f0e6d2]">
+            ${synergy.shared_games > 0 ? `${synergy.shared_winrate_pct}% WR` : '0 compartidas'}
+          </div>
+          <div class="text-xs text-[#a09b8c]">
+            ${synergy.shared_games > 0 ? `${synergy.shared_wins}V - ${synergy.shared_losses}D en ${synergy.shared_games} partidas` : 'Basado en roles, ELO y radar'}
+          </div>
+        </div>
+        <p class="text-xs text-[#c7c2b6]">${escapeHtml(synergy.synergy_verdict)}</p>
+        <div class="pt-2 border-t border-[#1e2f47] space-y-1">
+          <div>${liftBadge(pA.player_name, synergy.player_a_duo_lift_pct, synergy.player_a_solo_winrate_pct)}</div>
+          <div>${liftBadge(pB.player_name, synergy.player_b_duo_lift_pct, synergy.player_b_solo_winrate_pct)}</div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7 glass-card rounded-2xl p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-display text-lg font-bold text-[#f0e6d2]">Combos de campeones y últimas partidas juntos</h3>
+          ${synergy.shared_avg_combined_deaths !== null ? `<span class="text-xs text-[#a09b8c]">Media muertes dúo: <strong class="text-[#f0e6d2]">${synergy.shared_avg_combined_deaths}</strong> · Visión comb.: <strong class="text-[#0ac8b9]">${synergy.shared_avg_vision_combined}</strong></span>` : ''}
+        </div>
+        ${
+          synergy.shared_games > 0
+            ? `
+              <div class="flex flex-wrap gap-2">
+                ${synergy.best_combos
+                  .map(
+                    (c) => `
+                      <div class="rounded-lg bg-[#040c18] border border-[#1e2f47] px-3 py-1.5 text-xs">
+                        <span class="font-semibold text-[#0ac8b9]">${escapeHtml(c.champion_a)}</span>
+                        <span class="text-[#785a28]"> + </span>
+                        <span class="font-semibold text-[#c89b3c]">${escapeHtml(c.champion_b)}</span>
+                        <span class="text-[#a09b8c] ml-1.5">${c.wins}V-${c.losses}D (${c.winrate_pct}% · KDA ${c.combined_kda})</span>
+                      </div>
+                    `
+                  )
+                  .join('')}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                ${synergy.recent_shared_matches
+                  .slice(0, 6)
+                  .map(
+                    (m) => `
+                      <div class="rounded-lg bg-[#040c18]/90 border ${m.win ? 'border-emerald-500/35' : 'border-rose-500/35'} px-3 py-2 text-xs flex items-center justify-between gap-2">
+                        <div class="truncate">
+                          <span class="font-bold ${m.win ? 'text-emerald-300' : 'text-rose-300'}">${m.win ? 'V' : 'D'}</span>
+                          <span class="text-[#f0e6d2] ml-1.5">${escapeHtml(m.champion_a)} (${escapeHtml(m.kda_a)})</span>
+                          <span class="text-[#785a28]">+</span>
+                          <span class="text-[#f0e6d2]">${escapeHtml(m.champion_b)} (${escapeHtml(m.kda_b)})</span>
+                        </div>
+                        <span class="text-[11px] text-[#a09b8c] shrink-0">${m.duration_min}m</span>
+                      </div>
+                    `
+                  )
+                  .join('')}
+              </div>
+            `
+            : `<p class="text-xs text-[#a09b8c]">No coinciden partidas en las últimas 20 de Solo/Duo de ambos jugadores. Se muestra la comparativa completa 1vs1 y la proyección de ascenso conjunta.</p>`
+        }
+      </div>
+    </div>
+  `;
+
+  const curr = mc.duo_comparison.current_scenario;
+  const imp = mc.duo_comparison.improved_scenario;
+  document.getElementById('duo-montecarlo-cards').innerHTML = `
+    <div class="glass-card rounded-2xl p-5 space-y-3 border-t-2 border-t-[#c89b3c]">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-[#c89b3c]">${escapeHtml(curr.label)}</span>
+        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300">${escapeHtml(curr.feasibility_label)}</span>
+      </div>
+      <div class="font-display text-2xl font-bold text-[#f0e6d2]">${curr.winrate_pct}% WR dúo</div>
+      <div class="grid grid-cols-2 gap-2.5 text-center">
+        <div class="rounded-lg bg-[#040c18] border border-[#1e2f47] p-2.5">
+          <div class="text-[11px] text-[#a09b8c]">Mediana Dúo (P50)</div>
+          <div class="font-display text-xl font-bold text-[#f0e6d2]">${curr.games_p50 !== null ? `${curr.games_p50} part.` : 'N/A'}</div>
+        </div>
+        <div class="rounded-lg bg-[#040c18] border border-[#1e2f47] p-2.5">
+          <div class="text-[11px] text-[#a09b8c]">Ritmo diario</div>
+          <div class="font-display text-xl font-bold text-[#0ac8b9]">${curr.games_per_day_p50 !== null ? `${curr.games_per_day_p50}/día` : 'N/A'}</div>
+        </div>
+      </div>
+      <div class="text-[11px] text-[#a09b8c]">
+        Solo P50: ${escapeHtml(pA.player_name)} ${mc.player_a_solo_p50 ?? 'N/A'}p · ${escapeHtml(pB.player_name)} ${mc.player_b_solo_p50 ?? 'N/A'}p
+      </div>
+    </div>
+
+    <div class="glass-card rounded-2xl p-5 space-y-3 border-t-2 border-t-emerald-400">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-semibold uppercase tracking-wider text-emerald-300">${escapeHtml(imp.label)}</span>
+        <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300">
+          ${mc.duo_comparison.games_saved_p50 !== null ? `-${mc.duo_comparison.games_saved_p50} part.` : 'Simulación ML'}
+        </span>
+      </div>
+      <div class="font-display text-2xl font-bold text-emerald-300">${imp.winrate_pct}% WR dúo</div>
+      <div class="grid grid-cols-2 gap-2.5 text-center">
+        <div class="rounded-lg bg-[#040c18] border border-[#1e2f47] p-2.5">
+          <div class="text-[11px] text-[#a09b8c]">Nueva mediana</div>
+          <div class="font-display text-xl font-bold text-emerald-300">${imp.games_p50 !== null ? `${imp.games_p50} part.` : 'N/A'}</div>
+        </div>
+        <div class="rounded-lg bg-[#040c18] border border-[#1e2f47] p-2.5">
+          <div class="text-[11px] text-[#a09b8c]">Nuevo ritmo</div>
+          <div class="font-display text-xl font-bold text-emerald-300">${imp.games_per_day_p50 !== null ? `${imp.games_per_day_p50}/día` : 'N/A'}</div>
+        </div>
+      </div>
+      <div class="text-[11px] text-[#a09b8c]">Éxito en plazo: <strong class="text-emerald-300">${imp.success_rate_in_deadline_pct}%</strong></div>
+    </div>
+  `;
+
+  document.getElementById('duo-montecarlo-banner').innerHTML = `
+    <span class="text-[#0ac8b9] font-semibold">📊 Proyección conjunta:</span> ${escapeHtml(mc.summary_note)}
+  `;
+
+  renderDuoMonteCarloChart(document.getElementById('duo-montecarlo-chart'), mc.duo_comparison);
+  renderDuoRadarChart(
+    document.getElementById('duo-radar-chart'),
+    pA.radar_comparisons,
+    pB.radar_comparisons,
+    pA.player_name,
+    pB.player_name,
+    data.target_rank.display_name
+  );
+
+  document.getElementById('duo-h2h-table').innerHTML = data.head_to_head
+    .map((row) => {
+      const clsA = row.winner === 'A' ? 'text-[#0ac8b9] font-bold' : 'text-[#c7c2b6]';
+      const clsB = row.winner === 'B' ? 'text-[#c89b3c] font-bold' : 'text-[#c7c2b6]';
+      const winBadge =
+        row.winner === 'A'
+          ? `<span class="text-[10px] px-2 py-0.5 rounded bg-[#0ac8b9]/15 text-[#0ac8b9] font-bold">${escapeHtml(pA.player_name)}</span>`
+          : row.winner === 'B'
+            ? `<span class="text-[10px] px-2 py-0.5 rounded bg-[#c89b3c]/15 text-[#c89b3c] font-bold">${escapeHtml(pB.player_name)}</span>`
+            : `<span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">Empate</span>`;
+
+      return `
+        <div class="rounded-lg bg-[#040c18]/90 border border-[#1e2f47] px-3 py-2 grid grid-cols-12 items-center gap-2 text-xs">
+          <div class="col-span-5">
+            <div class="font-semibold text-[#f0e6d2]">${escapeHtml(row.label)}</div>
+            <div class="text-[10px] text-[#7a7d85]">${row.comparison_basis === 'role_adjusted' ? 'Ajustado a su rol' : 'Telemetría directa'}</div>
+          </div>
+          <div class="col-span-2 text-right ${clsA}">${row.value_a}${escapeHtml(row.unit)}</div>
+          <div class="col-span-2 text-center">${winBadge}</div>
+          <div class="col-span-3 text-left ${clsB}">${row.value_b}${escapeHtml(row.unit)}</div>
+        </div>
+      `;
+    })
+    .join('');
+
+  const renderMlMini = (snap, accent) => {
+    const ml = snap.ml_insights;
+    if (!ml) return '';
+    return `
+      <div class="glass-card rounded-2xl p-5 space-y-3 border-t-2" style="border-top-color: ${accent}">
+        <div class="flex items-center justify-between">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider" style="color: ${accent}">Motor ML · ${escapeHtml(snap.player_name)}</span>
+            <h4 class="font-display text-xl font-bold text-[#f0e6d2]">Nivel equivalente: ${escapeHtml(ml.equivalent_rank_display)}</h4>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-[#040c18] border border-[#1e2f47] text-[#f0e6d2]">
+            WR pred. ${ml.predicted_winrate_pct}% · +${ml.combined_wr_gain_pct}% pot.
+          </span>
+        </div>
+        <div class="space-y-1.5">
+          ${(ml.metric_impacts || [])
+            .slice(0, 3)
+            .map(
+              (impItem) => `
+                <div class="flex items-center justify-between text-xs rounded-lg bg-[#040c18] border border-[#1e2f47] px-3 py-2">
+                  <span class="text-[#f0e6d2]">${escapeHtml(impItem.label)} (${impItem.current_value} → ${impItem.target_value})</span>
+                  <span class="font-bold text-emerald-300">+${impItem.estimated_wr_gain_pct}% WR</span>
+                </div>
+              `
+            )
+            .join('') || '<div class="text-xs text-emerald-300">Todas las métricas clave están en objetivo.</div>'}
+        </div>
+        <div class="text-xs text-[#a09b8c] pt-1">
+          Tilt: <strong class="text-[#f0e6d2]">${escapeHtml(ml.tilt_analysis.tilt_risk)}</strong> · ${escapeHtml(ml.tilt_analysis.recommendation)}
+        </div>
+      </div>
+    `;
+  };
+  document.getElementById('duo-ml-section').innerHTML =
+    renderMlMini(pA, '#0ac8b9') + renderMlMini(pB, '#c89b3c');
+
+  document.getElementById('duo-coach-section').innerHTML = `
+    <div class="flex flex-wrap items-start justify-between gap-4 border-b border-[#785a28]/35 pb-4">
+      <div class="space-y-1 max-w-3xl">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#0ac8b9]/15 border border-[#0ac8b9]/40 text-[#a8fff8]">
+          ${escapeHtml(coach.model_used)}
+        </span>
+        <h3 class="font-display text-2xl font-bold text-[#f0e6d2]">${escapeHtml(coach.headline)}</h3>
+        <p class="text-xs sm:text-sm text-[#c7c2b6] leading-relaxed">${escapeHtml(coach.summary)}</p>
+      </div>
+      <div class="rounded-xl bg-[#040c18] border border-[#785a28]/45 p-3.5 max-w-sm text-xs text-[#f0e6d2]">
+        <div class="text-[#c89b3c] font-bold uppercase tracking-wider text-[10px] mb-1">Veredicto de Realidad</div>
+        ${escapeHtml(coach.reality_check)}
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div class="rounded-xl bg-[#040c18]/90 border border-[#1e2f47] p-4 space-y-2">
+        <h4 class="font-display text-lg font-bold text-[#0ac8b9]">${escapeHtml(coach.role_playbook_title)}</h4>
+        <p class="text-xs text-[#c7c2b6] leading-relaxed">${escapeHtml(coach.role_playbook_body)}</p>
+        <div class="pt-2 border-t border-[#1e2f47] text-xs text-[#f0e6d2]">
+          <span class="text-[#c89b3c] font-semibold">Sinergia de campeones:</span> ${escapeHtml(coach.pool_synergy_note)}
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-[#040c18]/90 border border-[#1e2f47] p-4 space-y-2">
+        <h4 class="font-display text-lg font-bold text-[#c89b3c]">Reparto de fortalezas 1vs1</h4>
+        <ul class="space-y-1.5 text-xs text-[#e6dfd1]">
+          ${coach.strengths_split.map((s) => `<li>• ${escapeHtml(s)}</li>`).join('')}
+        </ul>
+      </div>
+    </div>
+
+    <div class="space-y-2.5">
+      <h4 class="font-display text-lg font-bold text-[#f0e6d2]">Reglas operativas del Dúo</h4>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        ${coach.duo_rules
+          .map(
+            (rule) => `
+              <div class="rounded-xl bg-[#040c18]/90 border border-[#1e2f47] p-3.5 text-xs text-[#e6dfd1] flex items-start gap-2.5">
+                <span class="text-[#0ac8b9] font-bold mt-0.5">✓</span>
+                <span class="leading-relaxed">${escapeHtml(rule)}</span>
+              </div>
+            `
+          )
+          .join('')}
       </div>
     </div>
   `;

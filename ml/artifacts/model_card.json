@@ -1,11 +1,11 @@
 {
-  "source": "bootstrap_benchmarks",
-  "samples_trained": 6500,
-  "real_matches_count": 0,
-  "win_model_auc": 0.724,
-  "win_model_accuracy": 0.666,
-  "elo_model_mae_lp": 297.2,
-  "elo_model_r2": 0.876,
-  "patch": "16.23.1",
-  "trained_at": "2026-12-02 12:26 UTC"
+  "source": "real_riot_api",
+  "samples_trained": 2000,
+  "real_matches_count": 200,
+  "win_model_auc": 0.792,
+  "win_model_accuracy": 0.73,
+  "elo_model_mae_lp": 739.0,
+  "elo_model_r2": 0.252,
+  "patch": "16.23",
+  "trained_at": "2026-12-04 11:19 UTC"
 }

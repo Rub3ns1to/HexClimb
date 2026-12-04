@@ -4,21 +4,39 @@
 
 import {
   ApiError,
+  analyzeDuo,
   analyzeGoal,
+  fetchDemoDuo,
   fetchDemoPlayer,
   fetchHealth,
   fetchMetadata,
+  lookupDuo,
   lookupPlayer,
 } from './api.js';
 import { destroyCharts } from './charts.js';
-import { setAnalysis, setPlayer, setScreen, setSelectedRole, state } from './state.js';
+import {
+  setAnalysis,
+  setDuoAnalysis,
+  setDuoRoleA,
+  setDuoRoleB,
+  setDuoSummary,
+  setMode,
+  setPlayer,
+  setScreen,
+  setSelectedRole,
+  state,
+} from './state.js';
 import {
   clearAlert,
   populateRegionsSelect,
   renderDashboard,
+  renderDuoDashboard,
+  renderDuoGoalScreen,
+  renderDuoRoles,
   renderGoalScreen,
   renderRoleButtons,
   setLoading,
+  setSearchMode,
   showAlert,
   showScreen,
   updateSystemStatus,
@@ -179,10 +197,188 @@ async function handleGoalSubmit(event) {
   }
 }
 
+async function handleDuoDemo() {
+  clearAlert();
+  setLoading(true, 'Cargando DuoQ de ejemplo...', 'Preparando KairoEUW (Mid) + VexenEUW (Jungla) con 12 partidas compartidas.');
+  try {
+    const duoSummary = await fetchDemoDuo();
+    setMode('duo');
+    setDuoSummary(duoSummary);
+    renderDuoGoalScreen(
+      duoSummary,
+      state.duoRoleA,
+      state.duoRoleB,
+      handleDuoRoleAChange,
+      handleDuoRoleBChange
+    );
+    navigateTo('duo-goal');
+    if (duoSummary.notice) {
+      showAlert({ type: 'info', title: 'Modo DuoQ Demo activado', message: duoSummary.notice });
+    }
+  } catch (err) {
+    showAlert({ type: 'error', title: 'No se pudo cargar DuoQ Demo', message: err.message });
+  } finally {
+    setLoading(false);
+  }
+}
+
+function handleDuoRoleAChange(role) {
+  setDuoRoleA(role);
+  if (state.duoSummary) {
+    renderDuoRoles(state.duoSummary, state.duoRoleA, state.duoRoleB, handleDuoRoleAChange, handleDuoRoleBChange);
+  }
+}
+
+function handleDuoRoleBChange(role) {
+  setDuoRoleB(role);
+  if (state.duoSummary) {
+    renderDuoRoles(state.duoSummary, state.duoRoleA, state.duoRoleB, handleDuoRoleAChange, handleDuoRoleBChange);
+  }
+}
+
+async function handleDuoLookupSubmit(event) {
+  event.preventDefault();
+  clearAlert();
+
+  const aName = document.getElementById('duo-a-name').value.trim();
+  const aTag = document.getElementById('duo-a-tag').value.trim().replace(/^#/, '');
+  const aRegion = document.getElementById('duo-a-region').value;
+  const bName = document.getElementById('duo-b-name').value.trim();
+  const bTag = document.getElementById('duo-b-tag').value.trim().replace(/^#/, '');
+  const bRegion = document.getElementById('duo-b-region').value;
+
+  if (!aName || !aTag || !bName || !bTag) {
+    showAlert({
+      type: 'warning',
+      title: 'Datos incompletos',
+      message: 'Introduce Riot ID y #TAG de ambos jugadores para analizar el Dúo o comparativa 1vs1.',
+    });
+    return;
+  }
+
+  setLoading(
+    true,
+    `Consultando ${aName}#${aTag} y ${bName}#${bTag}...`,
+    'Obteniendo ligas, últimas 20 partidas y cruces compartidos en Riot API.'
+  );
+
+  try {
+    const duoSummary = await lookupDuo({
+      playerA: { gameName: aName, tagLine: aTag, region: aRegion },
+      playerB: { gameName: bName, tagLine: bTag, region: bRegion },
+    });
+    setMode('duo');
+    setDuoSummary(duoSummary);
+    renderDuoGoalScreen(
+      duoSummary,
+      state.duoRoleA,
+      state.duoRoleB,
+      handleDuoRoleAChange,
+      handleDuoRoleBChange
+    );
+    navigateTo('duo-goal');
+    if (duoSummary.notice) {
+      showAlert({ type: 'info', title: 'Consulta DuoQ optimizada', message: duoSummary.notice });
+    }
+  } catch (err) {
+    const actions = [];
+    if (err instanceof ApiError && err.code === 'RIOT_KEY_INVALID') {
+      actions.push({ label: 'Probar DuoQ Demo', onClick: handleDuoDemo });
+    }
+    showAlert({
+      type: 'error',
+      title: 'No se pudo consultar el Dúo',
+      message: err.message,
+      actions,
+    });
+  } finally {
+    setLoading(false);
+  }
+}
+
+async function handleDuoGoalSubmit(event) {
+  event.preventDefault();
+  clearAlert();
+  if (!state.duoSummary) {
+    navigateTo('search');
+    return;
+  }
+
+  const rawTarget = document.getElementById('select-duo-target-rank').value;
+  const [targetTier, rawDivision] = rawTarget.split('|');
+  const timeframeValue = Number.parseInt(document.getElementById('input-duo-timeframe-value').value, 10);
+  const timeframeUnit = document.getElementById('select-duo-timeframe-unit').value;
+  const parseOptInt = (id) => {
+    const v = Number.parseInt(document.getElementById(id).value, 10);
+    return Number.isNaN(v) ? null : v;
+  };
+
+  setLoading(
+    true,
+    'Analizando sinergia, ML y Montecarlo conjunto...',
+    'Cruzando partidas compartidas, métricas cara a cara y 1.000 simulaciones.'
+  );
+
+  try {
+    const result = await analyzeDuo({
+      puuid_a: state.duoSummary.player_a.puuid,
+      region_a: state.duoSummary.player_a.region,
+      role_a: state.duoRoleA,
+      puuid_b: state.duoSummary.player_b.puuid,
+      region_b: state.duoSummary.player_b.region,
+      role_b: state.duoRoleB,
+      is_demo: state.duoSummary.is_demo,
+      target_tier: targetTier,
+      target_division: rawDivision || null,
+      timeframe_value: Number.isNaN(timeframeValue) ? 8 : timeframeValue,
+      timeframe_unit: timeframeUnit,
+      lp_gain_a: parseOptInt('input-duo-lp-gain-a'),
+      lp_loss_a: parseOptInt('input-duo-lp-loss-a'),
+      lp_gain_b: parseOptInt('input-duo-lp-gain-b'),
+      lp_loss_b: parseOptInt('input-duo-lp-loss-b'),
+    });
+
+    setDuoAnalysis(result);
+    navigateTo('duo-dashboard');
+    renderDuoDashboard(result, {
+      onEditGoal: () => {
+        clearAlert();
+        navigateTo('duo-goal');
+      },
+      onNewSearch: () => {
+        clearAlert();
+        destroyCharts();
+        navigateTo('search');
+      },
+    });
+  } catch (err) {
+    showAlert({ type: 'error', title: 'Error al analizar Dúo', message: err.message });
+  } finally {
+    setLoading(false);
+  }
+}
+
 async function bootstrap() {
+  document.getElementById('tab-mode-solo').addEventListener('click', () => {
+    setMode('solo');
+    setSearchMode('solo');
+    clearAlert();
+  });
+  document.getElementById('tab-mode-duo').addEventListener('click', () => {
+    setMode('duo');
+    setSearchMode('duo');
+    clearAlert();
+  });
   document.getElementById('lookup-form').addEventListener('submit', handleLookupSubmit);
   document.getElementById('btn-demo').addEventListener('click', handleLoadDemo);
   document.getElementById('goal-form').addEventListener('submit', handleGoalSubmit);
+  document.getElementById('duo-lookup-form').addEventListener('submit', handleDuoLookupSubmit);
+  document.getElementById('btn-duo-demo').addEventListener('click', handleDuoDemo);
+  document.getElementById('duo-goal-form').addEventListener('submit', handleDuoGoalSubmit);
+  document.getElementById('btn-duo-back-search').addEventListener('click', () => {
+    clearAlert();
+    navigateTo('search');
+  });
   document.getElementById('btn-back-search').addEventListener('click', () => {
     clearAlert();
     navigateTo('search');

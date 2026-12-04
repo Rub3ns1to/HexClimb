@@ -66,6 +66,7 @@ class MatchSummary(BaseModel):
     game_duration_sec: int = Field(..., ge=0)
     game_creation: int = 0
     is_remake: bool = False
+    team_id: int = 0
     # Extended map/objective telemetry (retrocompatible defaults)
     gold_per_min: float = Field(default=0.0, ge=0.0)
     control_wards: int = Field(default=0, ge=0)
@@ -337,3 +338,171 @@ class HealthResponse(BaseModel):
     openrouter_model: str
     demo_use_live_ai: bool
     cache_stats: dict[str, int]
+
+
+class DuoLookupRequest(BaseModel):
+    """Input payload for looking up two Riot accounts together."""
+
+    player_a: PlayerLookupRequest
+    player_b: PlayerLookupRequest
+
+
+class DuoAnalyzeRequest(BaseModel):
+    """Input payload for DuoQ synergy analysis, 1vs1 comparison, and shared climb simulation."""
+
+    puuid_a: str = Field(..., min_length=3, max_length=128)
+    region_a: str = Field(default="EUW1", min_length=2, max_length=8)
+    role_a: Role
+    puuid_b: str = Field(..., min_length=3, max_length=128)
+    region_b: str = Field(default="EUW1", min_length=2, max_length=8)
+    role_b: Role
+    is_demo: bool = False
+    target_tier: Tier
+    target_division: str | None = Field(default=None, max_length=4)
+    timeframe_value: int = Field(..., ge=1, le=52)
+    timeframe_unit: TimeframeUnit = "weeks"
+    lp_gain_a: int | None = Field(default=None, ge=10, le=50)
+    lp_loss_a: int | None = Field(default=None, ge=10, le=50)
+    lp_gain_b: int | None = Field(default=None, ge=10, le=50)
+    lp_loss_b: int | None = Field(default=None, ge=10, le=50)
+
+
+class DuoSummaryResponse(BaseModel):
+    """Summary returned on Screen 2 (DuoQ Goal & Comparison setup)."""
+
+    player_a: PlayerSummaryResponse
+    player_b: PlayerSummaryResponse
+    is_demo: bool
+    duo_eligible: bool
+    duo_eligibility_note: str
+    shared_games_preview: int
+    common_available_targets: list[TargetRankOption]
+    notice: str | None = None
+
+
+class DuoChampionCombo(BaseModel):
+    """Performance stats for a specific champion pairing played together."""
+
+    champion_a: str
+    champion_b: str
+    games: int
+    wins: int
+    losses: int
+    winrate_pct: float
+    combined_kda: float
+
+
+class DuoSharedMatchItem(BaseModel):
+    """Compact summary of a match played together on the same team."""
+
+    match_id: str
+    win: bool
+    champion_a: str
+    role_a: Role
+    kda_a: str
+    champion_b: str
+    role_b: Role
+    kda_b: str
+    duration_min: int
+
+
+class DuoSynergyStats(BaseModel):
+    """Empirical DuoQ synergy metrics (or potential synergy when 0 shared games)."""
+
+    shared_games: int
+    shared_wins: int
+    shared_losses: int
+    shared_winrate_pct: float | None = None
+    player_a_solo_games: int
+    player_a_solo_winrate_pct: float | None = None
+    player_a_duo_lift_pct: float | None = None
+    player_b_solo_games: int
+    player_b_solo_winrate_pct: float | None = None
+    player_b_duo_lift_pct: float | None = None
+    shared_avg_combined_kp_pct: float | None = None
+    shared_avg_combined_deaths: float | None = None
+    shared_avg_vision_combined: float | None = None
+    synergy_score: int
+    synergy_basis: Literal["empirical", "potential"]
+    synergy_verdict: str
+    role_pair_label: str
+    best_combos: list[DuoChampionCombo]
+    recent_shared_matches: list[DuoSharedMatchItem]
+
+
+class HeadToHeadMetric(BaseModel):
+    """One head-to-head comparison row between Player A and Player B."""
+
+    metric_key: str
+    label: str
+    unit: str
+    value_a: float
+    value_b: float
+    score_a: float | None = None
+    score_b: float | None = None
+    higher_is_better: bool = True
+    winner: Literal["A", "B", "tie"]
+    comparison_basis: Literal["role_adjusted", "raw"]
+
+
+class DuoMonteCarloResult(BaseModel):
+    """Joint Monte Carlo climb projection using bottleneck LP and Bayesian duo winrate."""
+
+    duo_comparison: MonteCarloComparison
+    duo_wr_used_pct: float
+    duo_wr_source: Literal["bayesiano_partidas_juntos", "promedio_individual"]
+    bottleneck_player: Literal["A", "B", "tie"]
+    player_a_solo_p50: int | None = None
+    player_b_solo_p50: int | None = None
+    duo_p50: int | None = None
+    summary_note: str
+
+
+class DuoCoachPlan(BaseModel):
+    """Prescriptive DuoQ & 1vs1 strategy report."""
+
+    source: Literal["expert_ml"] = "expert_ml"
+    model_used: str
+    headline: str
+    summary: str
+    role_playbook_title: str
+    role_playbook_body: str
+    pool_synergy_note: str
+    strengths_split: list[str]
+    duo_rules: list[str]
+    reality_check: str
+
+
+class DuoPlayerSnapshot(BaseModel):
+    """Individual dashboard snapshot for one player inside DuoAnalysisResponse."""
+
+    puuid: str
+    player_name: str
+    tag_line: str
+    region: str
+    role: Role
+    role_label: str
+    current_rank: RankInfo
+    recent_metrics: PlayerMetrics
+    top_champions: list[ChampionStat]
+    radar_comparisons: list[MetricComparison]
+    priority_gaps: list[MetricComparison]
+    ml_insights: MLInsights | None = None
+
+
+class DuoAnalysisResponse(BaseModel):
+    """Full DuoQ synergy, 1vs1 comparator, joint Monte Carlo, ML, and Duo Coach payload."""
+
+    is_demo: bool
+    duo_eligible: bool
+    duo_eligibility_note: str
+    target_rank: TargetRankOption
+    timeframe_value: int
+    timeframe_unit: TimeframeUnit
+    deadline_days: int
+    player_a: DuoPlayerSnapshot
+    player_b: DuoPlayerSnapshot
+    synergy: DuoSynergyStats
+    head_to_head: list[HeadToHeadMetric]
+    montecarlo: DuoMonteCarloResult
+    coach_plan: DuoCoachPlan

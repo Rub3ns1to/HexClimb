@@ -13,7 +13,7 @@ import joblib
 import numpy as np
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import HistGradientBoostingRegressor
-from sklearn.linear_model import LogisticRegression
+from sklearn.isotonic import IsotonicRegression
 from sklearn.metrics import accuracy_score, mean_absolute_error, r2_score, roc_auc_score
 from sklearn.model_selection import KFold, StratifiedKFold, cross_val_predict
 from sklearn.pipeline import Pipeline
@@ -21,6 +21,7 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 from backend.config import BASE_DIR, DATA_DIR
 from backend.services.metrics_engine import LADDER_STEPS, ROLE_LABELS, load_benchmarks
+from backend.services.ml_models import MonotonicLogisticClassifier
 
 ARTIFACTS_DIR = Path(__file__).resolve().parent / "artifacts"
 
@@ -32,8 +33,6 @@ WIN_NUMERIC_FEATURES = [
     "vision_score",
     "kill_participation",
     "damage_per_min",
-    "control_wards",
-    "cs_at_10",
 ]
 NUMERIC_FEATURES = [
     "cs_per_min",
@@ -239,36 +238,47 @@ def load_real_dataset(csv_path: Path) -> tuple[list[dict[str, Any]], int, str]:
 
 
 def refresh_empirical_benchmarks(rows: list[dict[str, Any]]) -> None:
-    """Update backend/data/benchmarks.json using real Riot API averages blended smoothly with priors."""
+    """Update backend/data/benchmarks.json with monotonic isotonic-smoothed real medians."""
     current_benchmarks = load_benchmarks()
     grouped: dict[tuple[str, str], list[dict[str, Any]]] = {}
     for row in rows:
         grouped.setdefault((row["tier"], row["role"]), []).append(row)
 
-    metric_keys = ["cs_per_min", "deaths_per_game", "vision_score", "kill_participation", "damage_per_min"]
-    updated: dict[str, dict[str, dict[str, float]]] = {}
+    metric_specs: list[tuple[str, bool, int]] = [
+        ("cs_per_min", True, 2),
+        ("deaths_per_game", False, 2),
+        ("vision_score", True, 1),
+        ("kill_participation", True, 1),
+        ("damage_per_min", True, 1),
+    ]
+    updated: dict[str, dict[str, dict[str, float]]] = {tier: {} for tier in TIER_ORDER}
+    x_idx = np.arange(len(TIER_ORDER), dtype=float)
 
-    for tier in TIER_ORDER:
-        updated[tier] = {}
-        for role in ROLE_LABELS:
-            prior = current_benchmarks[tier][role]
-            cell_rows = grouped.get((tier, role), [])
-            if len(cell_rows) >= 15:
-                updated[tier][role] = {
-                    key: round(float(np.mean([r[key] for r in cell_rows])), 2 if key != "damage_per_min" else 1)
-                    for key in metric_keys
-                }
-            elif len(cell_rows) > 0:
-                weight = len(cell_rows) / 15.0
-                updated[tier][role] = {
-                    key: round(
-                        weight * float(np.mean([r[key] for r in cell_rows])) + (1.0 - weight) * float(prior[key]),
-                        2 if key != "damage_per_min" else 1,
-                    )
-                    for key in metric_keys
-                }
-            else:
-                updated[tier][role] = dict(prior)
+    for role in ROLE_LABELS:
+        role_curves: dict[str, np.ndarray] = {}
+        for key, increasing, _ in metric_specs:
+            tier_medians: list[float] = []
+            for tier in TIER_ORDER:
+                cell_rows = grouped.get((tier, role), [])
+                if cell_rows:
+                    tier_medians.append(float(np.median([r[key] for r in cell_rows])))
+                else:
+                    tier_medians.append(float(current_benchmarks[tier][role][key]))
+
+            y_vals = np.array(tier_medians, dtype=float)
+            iso_vals = IsotonicRegression(increasing=increasing).fit_transform(x_idx, y_vals)
+            slope, intercept = np.polyfit(x_idx, y_vals, 1)
+            if (increasing and slope < 0.0) or (not increasing and slope > 0.0):
+                slope = 0.0
+                intercept = float(np.mean(y_vals))
+            lin_vals = intercept + slope * x_idx
+            role_curves[key] = 0.65 * iso_vals + 0.35 * lin_vals
+
+        for tier_i, tier in enumerate(TIER_ORDER):
+            updated[tier][role] = {
+                key: round(float(role_curves[key][tier_i]), ndigits)
+                for key, _, ndigits in metric_specs
+            }
 
     bench_path = DATA_DIR / "benchmarks.json"
     with bench_path.open("w", encoding="utf-8") as fh:
@@ -314,10 +324,11 @@ def train_and_save(
             ("pre", _build_preprocessor(WIN_NUMERIC_FEATURES, scale_numeric=True)),
             (
                 "clf",
-                LogisticRegression(
+                MonotonicLogisticClassifier(
                     C=0.5,
-                    max_iter=1000,
-                    random_state=42,
+                    # 5 role OHE cols (0) + absolute_lp (0) + [cs_per_min(+1), deaths(-1), vision(+1), kp(+1), dpm(+1)]
+                    direction_signs=(0, 0, 0, 0, 0, 0, 1, -1, 1, 1, 1),
+                    min_directional_weight=0.12,
                 ),
             ),
         ]
@@ -328,9 +339,11 @@ def train_and_save(
             (
                 "reg",
                 HistGradientBoostingRegressor(
-                    max_iter=150,
-                    max_depth=5,
-                    learning_rate=0.08,
+                    max_iter=120,
+                    max_depth=3,
+                    learning_rate=0.05,
+                    min_samples_leaf=30,
+                    l2_regularization=5.0,
                     random_state=42,
                 ),
             ),
